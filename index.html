@@ -228,6 +228,8 @@
       <div style="height:16px"></div>
       <button class="btn" type="submit" id="auth-submit">登入</button>
     </form>
+    <div style="height:12px"></div>
+    <button class="btn" type="button" id="btn-google" style="background:#fff;color:#1f1f1f">使用 Google 登入</button>
     <div class="linkrow"><a href="#" id="link-forgot">忘記密碼？</a></div>
     <form id="forgot-form" class="hidden">
       <label class="field" for="forgot-email">註冊 Email</label>
@@ -335,7 +337,7 @@ const MODEL_LABELS = {
 "boreal-h3": "Boreal-H3", "grok-imagine15": "Grok Imagine 1.5", "hailuo23": "Hailuo 2.3"
 };
 const MODE_LABELS = {
-"t2v": "文生影 T2V", "i2v": "圖生影（首幀）I2V", "fl2v": "首尾幀 FL2V",
+"t2i": "文生圖 T2I", "t2v": "文生影 T2V", "i2v": "圖生影（首幀）I2V", "fl2v": "首尾幀 FL2V",
 "r2v": "多參考 R2V", "extend": "續剪 EXTEND"
 };
 
@@ -441,7 +443,7 @@ let subject = a.subject || "";
 if (!subject &&!a.character) {
 if (gender === "男") subject = "a man";
 else if (gender === "女") subject = "a woman";
-else subject = a.mode === "t2v"? "a person": "the subject in the reference image";
+else subject = (a.mode === "t2v" || a.mode === "t2i")? "a person": "the subject in the reference image";
 } else if ((gender === "男" || gender === "女") && ["a person","a man","a woman"].includes(subject)) {
 subject = gender === "男"? "a man": "a woman";
 }
@@ -683,15 +685,55 @@ function buildGenerator() {
 
   /* ---- 基本設定 ---- */
   let sec = makeSection(root, "基本設定", true);
-  makeSelect(sec, "f-mode", "模式", DATA.MODES.map(m => ({ value: m, label: MODE_LABELS[m] || m })),
+  /* 文生圖 / 文生影 分開切換 */
+  sec.appendChild(fieldLabel("生成類型", "文生圖與文生影分開選"));
+  const typeRow = el("div", "tabs");
+  const btnT2I = el("button", null, "文生圖");
+  btnT2I.type = "button"; btnT2I.id = "type-t2i";
+  const btnT2V = el("button", "active", "文生影");
+  btnT2V.type = "button"; btnT2V.id = "type-t2v";
+  typeRow.appendChild(btnT2I);
+  typeRow.appendChild(btnT2V);
+  sec.appendChild(typeRow);
+  const modeSel = makeSelect(sec, "f-mode", "模式", DATA.MODES.map(m => ({ value: m, label: MODE_LABELS[m] || m })),
     { none: false, value: "t2v", hint: "必選" });
-  makeSelect(sec, "f-model", "模型", [
-    { group: "影片模型（26 家）", options: DATA.MODELS.map(m => ({ value: m, label: MODEL_LABELS[m] || m })) },
-    { group: "AI 圖面模型（20 家，文生圖）", options: keyOptions(DATA.IMAGE_MODELS, (k, v) => v.zh) }
-  ], { none: false, value: "veo31", hint: "必選" });
-  makeSelect(sec, "f-duration", "秒數",
+  const modelSel = makeSelect(sec, "f-model", "模型",
+    DATA.MODELS.map(m => ({ value: m, label: MODEL_LABELS[m] || m })),
+    { none: false, value: "veo31", hint: "必選" });
+  const durSel = makeSelect(sec, "f-duration", "秒數",
     [4,5,6,8,10,15,20,30].map(s => ({ value: String(s), label: s + " 秒" })),
-    { none: false, value: "8", hint: "必選（圖面模型不適用）" });
+    { none: false, value: "8", hint: "必選" });
+  function setGenType(type) {
+    const isImg = type === "t2i";
+    btnT2I.classList.toggle("active", isImg);
+    btnT2V.classList.toggle("active", !isImg);
+    modeSel.innerHTML = "";
+    const modes = isImg ? ["t2i"] : DATA.MODES;
+    for (const m of modes) {
+      const o = el("option", null, MODE_LABELS[m] || m);
+      o.value = m;
+      modeSel.appendChild(o);
+    }
+    modeSel.value = isImg ? "t2i" : "t2v";
+    modelSel.innerHTML = "";
+    const models = isImg
+      ? keyOptions(DATA.IMAGE_MODELS, (k, v) => v.zh)
+      : DATA.MODELS.map(m => ({ value: m, label: MODEL_LABELS[m] || m }));
+    for (const opt of models) {
+      const o = el("option", null, opt.label);
+      o.value = opt.value;
+      modelSel.appendChild(o);
+    }
+    modelSel.value = isImg ? models[0].value : "veo31";
+    durSel.style.display = isImg ? "none" : "";
+    if (durSel.previousElementSibling) durSel.previousElementSibling.style.display = isImg ? "none" : "";
+    document.querySelectorAll("#panel-gen details.sec").forEach(d => {
+      const s = d.querySelector("summary");
+      if (s && s.textContent.includes("分鏡腳本")) d.style.display = isImg ? "none" : "";
+    });
+  }
+  btnT2I.addEventListener("click", () => setGenType("t2i"));
+  btnT2V.addEventListener("click", () => setGenType("t2v"));
   makeChips(sec, "f-style", "風格（" + keysOf(DATA.STYLES).length + " 種，含 12 種全球設計風格）",
     keysOf(DATA.STYLES), { hint: "可複選混搭；不選預設電影寫實" });
   makeChips(sec, "f-realism", "寫實等級（" + keysOf(DATA.REALISM_LEVELS).length + " 種）",
@@ -1113,6 +1155,17 @@ function setAuthMode(mode) {
 
 function bindAuthUI() {
   $("tab-login").addEventListener("click", () => setAuthMode("login"));
+  $("btn-google").addEventListener("click", async () => {
+    if (location.protocol === "file:") {
+      setMsg("auth-msg", "Google 登入只能在連結版使用，檔案版請用 Email 登入。", "err");
+      return;
+    }
+    const { error } = await sb.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: location.origin + location.pathname }
+    });
+    if (error) setMsg("auth-msg", "Google 登入失敗：" + friendlyError(error), "err");
+  });
   $("tab-register").addEventListener("click", () => setAuthMode("register"));
   $("link-forgot").addEventListener("click", e => {
     e.preventDefault();
@@ -1228,6 +1281,11 @@ async function init() {
     return;
   }
   bindAuthUI();
+  /* Google 登入後台未啟用前先隱藏按鈕，避免學員按了報錯；啟用後自動出現 */
+  fetch(SUPABASE_URL + "/auth/v1/settings", { headers: { apikey: SUPABASE_ANON_KEY } })
+    .then(r => r.json())
+    .then(s => { if (!(s && s.external && s.external.google)) $("btn-google").style.display = "none"; })
+    .catch(() => { $("btn-google").style.display = "none"; });
   sb.auth.onAuthStateChange(async (event, session) => {
     if (event === "PASSWORD_RECOVERY") {
       recoveryMode = true;
