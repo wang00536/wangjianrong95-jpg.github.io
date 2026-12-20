@@ -1254,7 +1254,14 @@ async function loadMembers() {
       .order("created_at", { ascending: true }));
   }
   if (error) { setMsg("admin-msg", "讀取名單失敗：" + friendlyError(error)); return; }
-  setMsg("admin-msg", "");
+  const soon = (data || []).filter(m => m.paid_until && new Date(m.paid_until) >= new Date() && (new Date(m.paid_until) - new Date()) <= 7 * 864e5);
+  const expiredList = (data || []).filter(m => m.paid_until && new Date(m.paid_until) < new Date());
+  if (soon.length || expiredList.length) {
+    const parts = [];
+    if (soon.length) parts.push("⏰ 即將到期（7 天內）" + soon.length + " 位：" + soon.map(m => (m.name || m.email) + "（" + new Date(m.paid_until).toLocaleDateString("zh-TW") + "）").join("、"));
+    if (expiredList.length) parts.push("⚠️ 已到期 " + expiredList.length + " 位：" + expiredList.map(m => m.name || m.email).join("、"));
+    setMsg("admin-msg", parts.join("　"), "ok");
+  } else setMsg("admin-msg", "");
   list.innerHTML = "";
   if (!data || !data.length) {
     list.appendChild(el("p", null, "目前還沒有會員。"));
@@ -1277,7 +1284,8 @@ async function loadMembers() {
     if (m.paid_plan) {
       const until = m.paid_until ? new Date(m.paid_until).toLocaleDateString("zh-TW") : "";
       const expired = m.paid_until && new Date(m.paid_until) < new Date();
-      info.appendChild(el("div", "meta", (m.paid_plan === "yearly" ? "年付" : "月付") + "付費，到期日：" + until + (expired ? "（已到期）" : "")));
+      const daysLeft = m.paid_until ? Math.ceil((new Date(m.paid_until) - new Date()) / 864e5) : null;
+      info.appendChild(el("div", "meta", (m.paid_plan === "yearly" ? "年付" : "月付") + "付費，到期日：" + until + (expired ? "（已到期）" : daysLeft !== null && daysLeft <= 7 ? "（剩 " + daysLeft + " 天，即將到期）" : "")));
     }
     row.appendChild(info);
     if (!m.is_owner && !(m.is_editor && !(currentProfile && currentProfile.is_owner))) {
