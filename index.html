@@ -388,6 +388,8 @@ if (a.render && DATA.RENDER_ENGINES[a.render]) visual += "; " + DATA.RENDER_ENGI
 
 const brand_text = a.brand_text || "";
 if (brand_text) visual += '; brand text "' + brand_text + '" must appear exactly as written, correct spelling, clearly legible';
+const text_content = a.text_content || "";
+if (text_content) visual += '; on-screen text content "' + text_content + '" must appear exactly as written, traditional Chinese characters unchanged, clearly legible, no extra text';
 
 if (a.font && DATA.TEXT_FONTS[a.font]) {
 visual += "; text in " + DATA.TEXT_FONTS[a.font].en;
@@ -471,7 +473,7 @@ product_design: a.product_design || "",
 skin: a.skin || "", age: a.age || "", body: a.body || "",
 outfit_custom, product_bg: a.product_bg || "",
 job_title: a.job_title || "", photo_style: a.photo_style || "",
-render: a.render || "", brand_text, font: a.font || "",
+render: a.render || "", brand_text, text_content, font: a.font || "",
 text_style: a.text_style || "",
 grade, visual, style_en,
 dialogue: a.dialogue || "", audio: a.audio || "", keep: a.keep || "",
@@ -572,6 +574,7 @@ lines.push("L6 光影：" + L.lighting + "；調色：" + L.grade);
 lines.push("L7 風格：" + L.style_en);
 lines.push("L8 音訊：" + (L.dialogue? "有對白": "無對白"));
 lines.push("品牌文字：" + (L.brand_text || "未指定"));
+lines.push("文字內容：" + (L.text_content || "未指定"));
 lines.push("文字字型：" + (L.font || "未指定"));
 lines.push("文字設計風格：" + (L.text_style || "未指定"));
 lines.push("渲染引擎：" + (L.render || "未指定"));
@@ -760,6 +763,7 @@ function buildChinesePrompt(a, L, type) {
   const extraParts = EXTRA_FIELDS.filter(f => a[f.key] && f.key !== "beat_seconds").map(f => f.label.replace(/（.*?）/, "") + "：" + a[f.key]);
   if (extraParts.length) lines.push("進階選項：" + extraParts.join("、"));
   if (a.brand_text) lines.push("品牌文字（原字呈現、拼字不改）：" + a.brand_text);
+  if (a.text_content) lines.push("文字內容（原字呈現、繁中不改字）：" + a.text_content);
   if (a.font) lines.push("文字字型：" + a.font);
   if (a.text_style) lines.push("文字設計風格：" + a.text_style);
   if (type !== "t2i" && a.dialogue) lines.push("對白：" + a.dialogue);
@@ -889,6 +893,7 @@ function buildGenerator() {
   /* ---- 文字與品牌 ---- */
   sec = makeSection(root, "文字與品牌");
   makeText(sec, "f-brand-text", "品牌文字", { hint: "品牌名／標語／產品名，原字寫入、拼字不改", placeholder: "例：AI狂潮覺醒" });
+  makeText(sec, "f-text-content", "文字內容", { textarea: true, hint: "畫面要出現的標題／金句／文案，原字呈現、繁中不改字", placeholder: "例：學 AI，不怕晚。怕的是，你永遠說明天。" });
   makeSelect(sec, "f-font", "文字字型（" + keysOf(DATA.TEXT_FONTS).length + " 種：繁中 12＋英文 12）", keyOptions(DATA.TEXT_FONTS));
   makeChips(sec, "f-text-style", "全球文字設計風格（" + keysOf(DATA.TEXT_STYLES).length + " 種）", keysOf(DATA.TEXT_STYLES));
 
@@ -995,6 +1000,7 @@ function collectInputs() {
     photo_style: selVal("f-photo-style"),
     render: selVal("f-render"),
     brand_text: txtVal("f-brand-text"),
+    text_content: txtVal("f-text-content"),
     font: selVal("f-font"),
     text_style: chipVal("f-text-style"),
     story_purpose: txtVal("f-purpose"),
