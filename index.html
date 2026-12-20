@@ -243,7 +243,12 @@
       <label class="field" for="forgot-email">註冊 Email</label>
       <input type="email" id="forgot-email" autocomplete="email" inputmode="email" placeholder="you@example.com" required>
       <div style="height:16px"></div>
-      <button class="btn" type="submit" id="forgot-submit">寄送重設密碼信</button>
+      <button class="btn" type="submit" id="forgot-submit">寄送驗證碼到 Email</button>
+      <div style="height:16px"></div>
+      <label class="field" for="forgot-code">Email 驗證碼<span class="hint">收到信後輸入信中的驗證碼</span></label>
+      <input type="text" id="forgot-code" inputmode="numeric" autocomplete="one-time-code" placeholder="請輸入驗證碼">
+      <div style="height:12px"></div>
+      <button class="btn ghost" type="button" id="forgot-verify">驗證碼正確，設定新密碼</button>
       <div class="linkrow"><a href="#" id="link-back-login">回到登入</a></div>
     </form>
     <div class="msg" id="auth-msg" aria-live="polite"></div>
@@ -1439,7 +1444,7 @@ function bindAuthUI() {
         redirectTo: window.location.origin + window.location.pathname
       });
       if (error) throw error;
-      setMsg("auth-msg", "重設密碼信已寄出，請到信箱點連結設定新密碼（連結有時效，請盡快使用）。", "ok");
+      setMsg("auth-msg", "驗證碼已寄到你的 Email，請查看信箱並輸入驗證碼（也可以點信中的連結）。", "ok");
     } catch (err) {
       setMsg("auth-msg", friendlyError(err));
     } finally {
@@ -1447,6 +1452,20 @@ function bindAuthUI() {
     }
   });
 
+
+  $("forgot-verify").addEventListener("click", async () => {
+    const email = $("forgot-email").value.trim();
+    const token = $("forgot-code").value.trim();
+    if (!email || !token) { setMsg("auth-msg", "請先輸入註冊 Email 並寄送驗證碼，再輸入信中的驗證碼。"); return; }
+    const btn = $("forgot-verify"); btn.disabled = true;
+    try {
+      const { error } = await sb.auth.verifyOtp({ email, token, type: "recovery" });
+      if (error) throw error;
+      recoveryMode = true;
+      showView("view-recovery");
+    } catch (err) { setMsg("auth-msg", "驗證碼不正確或已過期，請重新寄送。"); }
+    finally { btn.disabled = false; }
+  });
   $("recovery-form").addEventListener("submit", async e => {
     e.preventDefault();
     const password = $("recovery-password").value;
