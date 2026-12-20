@@ -742,7 +742,11 @@ const EXTRA_FIELDS = [
   { key: "music_style", label: "音樂風格（文生影）", tabs: "t2v storyboard", options: { "史詩管弦": "epic orchestral music", "電子科技": "electronic tech music", "輕柔鋼琴": "gentle piano music", "流行節奏": "upbeat pop rhythm music", "無音樂只留環境音": "no music, ambient sound only" } },
   { key: "beat_seconds", label: "每鏡秒數（分鏡）", tabs: "storyboard", options: { "4": "4 seconds per shot", "6": "6 seconds per shot", "8": "8 seconds per shot", "10": "10 seconds per shot" } },
   { key: "narrative", label: "敘事結構（分鏡）", tabs: "storyboard", options: { "起承轉合": "four-act narrative structure: setup, development, twist, resolution", "痛點到解方": "problem to solution narrative", "前後對比": "before and after contrast narrative", "懸念揭曉": "suspense and reveal narrative" } },
-  { key: "ending", label: "結尾方式（分鏡）", tabs: "storyboard", options: { "品牌金句定格": "ends with brand slogan freeze frame", "人物對鏡微笑": "ends with the subject smiling at camera", "產品特寫收尾": "ends with product close-up", "留懸念下集見": "ends on a cliffhanger" } }
+  { key: "ending", label: "結尾方式（分鏡）", tabs: "storyboard", options: { "品牌金句定格": "ends with brand slogan freeze frame", "人物對鏡微笑": "ends with the subject smiling at camera", "產品特寫收尾": "ends with product close-up", "留懸念下集見": "ends on a cliffhanger" } },
+  { key: "viral_hook", label: "爆款開場鉤子（文生影）", tabs: "t2v storyboard", options: { "結果先行": "viral hook: open on the most striking result in the first second, then rewind to how it happened, instant curiosity", "懸念提問": "viral hook: open with an unresolved mystery question, viewer must keep watching for the answer", "強烈反差": "viral hook: dramatic before-after contrast in the first two seconds, pattern interrupt", "痛點直擊": "viral hook: open directly on the audience pain point, relatable struggle close-up", "數字衝擊": "viral hook: bold number or shocking fact appears on screen in the first second", "挑戰式開場": "viral hook: open mid-challenge with high energy motion, no slow intro" } },
+  { key: "viral_pace", label: "爆款節奏（文生影）", tabs: "t2v storyboard", options: { "前3秒強鉤子＋每3秒變化": "viral pacing: strong hook in first 3 seconds, a visual change or new information every 3 seconds, zero dead air", "高密度快剪感": "viral pacing: fast-cut energy, quick zooms and punch-ins, constant motion, beat-synced cuts", "情緒爬坡": "viral pacing: emotion escalates every beat toward a peak reveal at the end", "一鏡到底沉浸": "viral pacing: seamless one-take immersion with escalating surprises along the path" } },
+  { key: "viral_retention", label: "留存設計（文生影）", tabs: "t2v storyboard", options: { "懸念延遲揭曉": "retention design: tease the payoff early but delay the reveal until the final seconds", "開放式迴圈": "retention design: open loops that only close at the end, unfinished action keeps viewers watching", "留言互動引導": "retention design: end with a question that invites comments and debate", "轉發共鳴點": "retention design: a highly relatable shareable moment viewers want to send to friends" } },
+  { key: "viral_loop", label: "結尾循環（文生影）", tabs: "t2v storyboard", options: { "無縫循環回開頭": "seamless loop ending that flows back into the opening frame for endless replay", "金句定格收尾": "ends on a memorable quote freeze frame, screenshot-worthy final frame", "反轉結尾": "surprise twist ending in the last second that recontextualises the whole video", "產品英雄鏡頭": "ends with a heroic product shot, logo and slogan locked up cleanly" } }
 ];
 let genType = "t2v";
 
@@ -914,11 +918,11 @@ function buildGenerator() {
   makeText(sec, "f-negative", "自訂負面提示", { hint: "英文，逗號分隔", placeholder: "例：watermark, logo distortion" });
 
   /* ---- 進階選項（新增 20 項，依功能分開顯示） ---- */
-  sec = makeSection(root, "進階選項（新增 20 項）", true);
+  sec = makeSection(root, "進階選項（新增 20 項＋文生影爆款優化）", true);
   EXTRA_FIELDS.forEach(f => {
     makeSelect(sec, "f-x-" + f.key, f.label,
       Object.keys(f.options).map(k => ({ value: k, label: k })),
-      { tabs: f.tabs, value: f.key === "beat_seconds" ? "8" : undefined, none: f.key !== "beat_seconds" });
+      { tabs: f.tabs, value: f.key === "beat_seconds" ? "8" : (f.key === "viral_hook" ? "結果先行" : f.key === "viral_pace" ? "前3秒強鉤子＋每3秒變化" : f.key === "viral_retention" ? "懸念延遲揭曉" : f.key === "viral_loop" ? "無縫循環回開頭" : undefined), none: f.key !== "beat_seconds" });
   });
 
   /* ---- 分鏡腳本（只在分鏡腳本功能出現） ---- */
