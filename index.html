@@ -659,6 +659,23 @@ function makeChips(parent, id, label, keys, opts) {
   opts = opts || {};
   parent = wrapField(parent, opts);
   parent.appendChild(fieldLabel(label, opts.hint || "可複選"));
+  if (opts.selectAll) {
+    const bar = el("div", "chips");
+    const allBtn = el("button", "chip", "全選（" + keys.length + " 項）");
+    allBtn.type = "button";
+    allBtn.addEventListener("click", () => {
+      chipState[id] = new Set(keys);
+      box.querySelectorAll(".chip").forEach(c => c.classList.add("on"));
+    });
+    const clearBtn = el("button", "chip", "清除全部");
+    clearBtn.type = "button";
+    clearBtn.addEventListener("click", () => {
+      chipState[id] = new Set();
+      box.querySelectorAll(".chip").forEach(c => c.classList.remove("on"));
+    });
+    bar.appendChild(allBtn); bar.appendChild(clearBtn);
+    parent.appendChild(bar);
+  }
   const box = el("div", "chips");
   box.id = id;
   chipState[id] = new Set(opts.defaultOn || []);
@@ -888,7 +905,7 @@ function buildGenerator() {
 
   /* ---- 負面提示 ---- */
   sec = makeSection(root, "負面提示");
-  makeChips(sec, "f-negative-preset", "負面提示預設（" + keysOf(DATA.NEGATIVE_PROMPTS).length + " 種）", keysOf(DATA.NEGATIVE_PROMPTS));
+  makeChips(sec, "f-negative-preset", "負面提示預設（" + keysOf(DATA.NEGATIVE_PROMPTS).length + " 種）", keysOf(DATA.NEGATIVE_PROMPTS), { selectAll: true });
   makeText(sec, "f-negative", "自訂負面提示", { hint: "英文，逗號分隔", placeholder: "例：watermark, logo distortion" });
 
   /* ---- 進階選項（新增 20 項，依功能分開顯示） ---- */
