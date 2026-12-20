@@ -1060,8 +1060,22 @@ function generate() {
     beats.forEach((beat, i) => {
       const a2 = Object.assign({}, a, { action: beat, duration: String(beatSec) });
       const L = buildLayers(a2);
-      const prompt = adapt(a.model, L);
-      const promptZh = buildChinesePrompt(a2, L, "storyboard");
+      const role = i === 0 ? "HOOK shot: strongest visual in the first second, instant curiosity, no slow intro"
+        : i === beats.length - 1 ? "PAYOFF shot: reveal the payoff, memorable final frame that loops seamlessly back to shot 1"
+        : "RETENTION shot: new information or visual change, open loop not yet closed, keep viewers watching";
+      const prevBeat = i > 0 ? beats[i - 1] : "";
+      const nextBeat = i < beats.length - 1 ? beats[i + 1] : "";
+      const seamless = "Seamless continuity: " + role + ". Same character, face, outfit, hairstyle, lighting, color grade and scene geography as every other shot, 100% consistent, no character drift. "
+        + (prevBeat ? "First frame must exactly match the last frame of the previous shot (" + prevBeat + "), same camera position, subject size and motion direction, invisible match cut, no jump, no reset. " : "Opening frame designed to match the final frame for a perfect loop. ")
+        + (nextBeat ? "End mid-motion flowing directly into the next shot (" + nextBeat + "), motion direction and speed carried over, seamless one-take feeling." : "Final frame matches the opening frame composition for seamless replay loop.");
+      const prompt = adapt(a.model, L) + "\n" + seamless;
+      const roleZh = i === 0 ? "鉤子鏡：第一秒最強畫面、立刻勾住好奇心、不慢熱開場"
+        : i === beats.length - 1 ? "揭曉鏡：揭曉答案、記憶點定格、無縫循環回第一鏡"
+        : "留存鏡：給新資訊或畫面變化、懸念未解、讓觀眾繼續看";
+      const seamlessZh = "無縫接軌：" + roleZh + "。人物臉孔、服裝、髮型、光線、色調、場景位置與其他每一鏡 100% 一致、不漂移。"
+        + (prevBeat ? "第一幀必須與上一鏡（" + prevBeat + "）最後一幀完全相同，機位、人物大小、運動方向一致，隱形匹配剪輯、不跳接、不重置。" : "開場構圖與最後一幀對應，完美循環。")
+        + (nextBeat ? "結尾在動作中直接流入下一鏡（" + nextBeat + "），運動方向與速度延續，一鏡到底無縫感。" : "最後一幀與開場構圖一致，無縫重播循環。");
+      const promptZh = buildChinesePrompt(a2, L, "storyboard") + "\n" + seamlessZh;
       const t0 = i * beatSec, t1 = (i + 1) * beatSec;
       const tc = s => String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
       const card = el("div", "shotcard");
