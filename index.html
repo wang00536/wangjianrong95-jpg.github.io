@@ -1182,10 +1182,10 @@ function friendlyError(err) {
 
 async function fetchProfile(userId) {
   let { data, error } = await sb.from("profiles")
-    .select("id,email,name,approved,is_owner,created_at")
+    .select("id,email,name,approved,is_owner,is_editor,created_at")
     .eq("id", userId)
     .maybeSingle();
-  if (error && /name/.test(error.message || "")) {
+  if (error && /name|is_editor/.test(error.message || "")) {
     ({ data, error } = await sb.from("profiles")
       .select("id,email,approved,is_owner,created_at")
       .eq("id", userId)
@@ -1227,8 +1227,8 @@ async function route(session) {
   /* 已開通：進入生成器 */
   buildGenerator();
   $("who-email").textContent = profile.name ? profile.name + "（" + currentUser.email + "）" : (currentUser.email || "");
-  $("who-badge").innerHTML = profile.is_owner ? '<span class="badge owner">擁有人</span>' : '<span class="badge ok">已開通</span>';
-  $("nav-admin").classList.toggle("hidden", !profile.is_owner);
+  $("who-badge").innerHTML = profile.is_owner ? '<span class="badge owner">擁有人</span>' : (profile.is_editor ? '<span class="badge owner">小編</span>' : '<span class="badge ok">已開通</span>');
+  $("nav-admin").classList.toggle("hidden", !(profile.is_owner || profile.is_editor));
   showPanel("gen");
   showView("view-app");
 }
@@ -1246,9 +1246,9 @@ async function loadMembers() {
   const list = $("member-list");
   setMsg("admin-msg", "載入會員名單中…", "ok");
   let { data, error } = await sb.from("profiles")
-    .select("id,email,name,approved,is_owner,created_at")
+    .select("id,email,name,approved,is_owner,is_editor,created_at")
     .order("created_at", { ascending: true });
-  if (error && /name/.test(error.message || "")) {
+  if (error && /name|is_editor/.test(error.message || "")) {
     ({ data, error } = await sb.from("profiles")
       .select("id,email,approved,is_owner,created_at")
       .order("created_at", { ascending: true }));
@@ -1265,6 +1265,7 @@ async function loadMembers() {
     const info = el("div", "info");
     const nameLine = el("div", "email", m.name ? m.name : "（未填姓名）");
     if (m.is_owner) nameLine.innerHTML += '<span class="badge owner">擁有人</span>';
+    else if (m.is_editor) nameLine.innerHTML += '<span class="badge owner">小編</span>';
     else if (m.approved) nameLine.innerHTML += '<span class="badge ok">已開通</span>';
     else nameLine.innerHTML += '<span class="badge wait">待開通</span>';
     info.appendChild(nameLine);
@@ -1272,7 +1273,7 @@ async function loadMembers() {
     const when = m.created_at ? new Date(m.created_at).toLocaleString("zh-TW", { hour12: false }) : "";
     info.appendChild(el("div", "meta", "註冊時間：" + when));
     row.appendChild(info);
-    if (!m.is_owner) {
+    if (!m.is_owner && !(m.is_editor && !(currentProfile && currentProfile.is_owner))) {
       const btn = el("button", "btn small" + (m.approved ? " danger" : ""), m.approved ? "停用" : "開通");
       btn.type = "button";
       btn.addEventListener("click", async () => {
