@@ -1326,6 +1326,22 @@ async function loadMembers() {
         loadMembers();
       });
       row.appendChild(paySel);
+      [["續一個月", "monthly"], ["續一年", "yearly"]].forEach(([label, plan]) => {
+        const renewBtn = el("button", "btn small ghost", label);
+        renewBtn.type = "button";
+        renewBtn.addEventListener("click", async () => {
+          const base = m.paid_until && new Date(m.paid_until) > new Date() ? new Date(m.paid_until) : new Date();
+          if (plan === "monthly") base.setMonth(base.getMonth() + 1);
+          else base.setFullYear(base.getFullYear() + 1);
+          const { error: renewErr } = await sb.from("profiles")
+            .update({ paid_plan: plan, paid_until: base.toISOString(), approved: true })
+            .eq("id", m.id);
+          if (renewErr) { setMsg("admin-msg", "續費失敗：" + friendlyError(renewErr)); return; }
+          toast((m.name || m.email) + " 已" + label + "，到期日 " + base.toLocaleDateString("zh-TW"));
+          loadMembers();
+        });
+        row.appendChild(renewBtn);
+      });
     }
     list.appendChild(row);
   }
