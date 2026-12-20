@@ -185,6 +185,66 @@
   .switch .track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #cbd5f5; transition: .2s; }
   .switch input:checked + .track { background: linear-gradient(92deg,#22d3ee,#818cf8); }
   .switch input:checked + .track::after { left: 29px; background: #fff; }
+
+  /* 高端未來科技層次升級 */
+  body::before { content:""; position:fixed; inset:0; z-index:-2; pointer-events:none;
+    background:
+      radial-gradient(1000px 600px at 80% -10%, rgba(34,211,238,.28), transparent 60%),
+      radial-gradient(900px 620px at 0% 20%, rgba(168,85,247,.24), transparent 60%),
+      radial-gradient(800px 560px at 50% 115%, rgba(59,130,246,.20), transparent 60%),
+      linear-gradient(155deg,#03040a 0%,#070b1d 42%,#0b0620 78%,#05070f 100%); }
+  body::after { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.5;
+    background-image:linear-gradient(rgba(125,211,252,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(125,211,252,.05) 1px,transparent 1px);
+    background-size:44px 44px;
+    -webkit-mask-image:radial-gradient(ellipse 90% 70% at 50% 0%,#000 30%,transparent 100%);
+            mask-image:radial-gradient(ellipse 90% 70% at 50% 0%,#000 30%,transparent 100%); }
+  .brand { padding:30px 0 10px; }
+  .brand .logo { font-size:clamp(32px,7vw,46px); letter-spacing:.18em; filter:drop-shadow(0 0 22px rgba(34,211,238,.45)); }
+  .brand .sub { letter-spacing:.55em; color:#a5c8ff; }
+  .card { position:relative; border-radius:22px; padding:24px 20px;
+    background:linear-gradient(165deg,rgba(255,255,255,.09),rgba(255,255,255,.025) 55%,rgba(34,211,238,.05));
+    border:1px solid rgba(125,211,252,.30);
+    box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.03) inset,0 1px 0 rgba(255,255,255,.12) inset,0 0 42px rgba(34,211,238,.08);
+    backdrop-filter:blur(14px); }
+  .card::before { content:""; position:absolute; left:22px; right:22px; top:0; height:1px;
+    background:linear-gradient(90deg,transparent,rgba(125,211,252,.85),rgba(192,132,252,.85),transparent); }
+  .card h2 { font-size:22px; letter-spacing:.06em;
+    background:linear-gradient(92deg,#fff,#a5d8ff 55%,#d8b4fe); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .btn { border-radius:16px; letter-spacing:.08em;
+    background:linear-gradient(92deg,#06b6d4,#6366f1 55%,#a855f7);
+    box-shadow:0 14px 34px rgba(99,102,241,.45),0 0 24px rgba(34,211,238,.25),inset 0 1px 0 rgba(255,255,255,.35); }
+  .tabs button,.navtabs button { border-radius:14px; background:linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,.02)); }
+  .tabs button.active,.navtabs button.active { background:linear-gradient(92deg,rgba(34,211,238,.38),rgba(168,85,247,.38));
+    box-shadow:0 8px 24px rgba(56,150,248,.35),inset 0 1px 0 rgba(255,255,255,.25); }
+  details.sec { border-radius:18px; background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,.018));
+    border-color:rgba(125,211,252,.24); box-shadow:0 14px 36px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.07); }
+  .chip { background:linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,.02)); }
+  .chip.on { box-shadow:0 8px 22px rgba(56,150,248,.45),0 0 16px rgba(34,211,238,.30); }
+  input[type="email"],input[type="password"],input[type="text"],select,textarea {
+    background:linear-gradient(165deg,rgba(13,20,44,.88),rgba(6,10,26,.88)); border-color:rgba(125,211,252,.38);
+    box-shadow:inset 0 2px 8px rgba(0,0,0,.45); }
+  .topbar { background:linear-gradient(165deg,rgba(255,255,255,.08),rgba(255,255,255,.02));
+    box-shadow:0 12px 32px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.09); }
+  .member { background:linear-gradient(165deg,rgba(255,255,255,.065),rgba(255,255,255,.02)) !important; }
+
+  /* 立體感強化 */
+  .wrap { perspective:1200px; }
+  .card { transform:translateZ(0); transition:transform .35s ease, box-shadow .35s ease;
+    box-shadow:0 30px 70px rgba(0,0,0,.62),0 12px 28px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.04) inset,0 1px 0 rgba(255,255,255,.16) inset,0 -18px 34px rgba(34,211,238,.06) inset,0 0 54px rgba(34,211,238,.10); }
+  @media (hover:hover) { .card:hover { transform:translateY(-3px) rotateX(1.2deg);
+    box-shadow:0 42px 90px rgba(0,0,0,.68),0 18px 36px rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,.18) inset,0 0 70px rgba(99,102,241,.20); } }
+  .brand .logo { filter:drop-shadow(0 2px 0 rgba(8,47,73,.9)) drop-shadow(0 6px 14px rgba(0,0,0,.65)) drop-shadow(0 0 26px rgba(34,211,238,.55)); }
+  .btn { transform:translateY(0); transition:transform .15s ease, box-shadow .15s ease;
+    box-shadow:0 6px 0 rgba(49,46,129,.85),0 18px 38px rgba(99,102,241,.5),0 0 28px rgba(34,211,238,.28),inset 0 1px 0 rgba(255,255,255,.45),inset 0 -8px 16px rgba(0,0,0,.22); }
+  .btn:active { transform:translateY(4px); box-shadow:0 2px 0 rgba(49,46,129,.85),0 10px 24px rgba(99,102,241,.45),inset 0 1px 0 rgba(255,255,255,.35); }
+  .chip { box-shadow:0 4px 0 rgba(2,6,23,.65),0 10px 20px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.14); transition:transform .12s ease; }
+  .chip:active { transform:translateY(3px); box-shadow:0 1px 0 rgba(2,6,23,.65),0 6px 14px rgba(0,0,0,.35); }
+  .chip.on { box-shadow:0 4px 0 rgba(30,27,75,.8),0 12px 26px rgba(56,150,248,.5),0 0 20px rgba(34,211,238,.35),inset 0 1px 0 rgba(255,255,255,.4); }
+  details.sec { box-shadow:0 20px 44px rgba(0,0,0,.5),0 6px 16px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.10); }
+  .tabs button,.navtabs button { box-shadow:0 5px 0 rgba(2,6,23,.6),0 12px 24px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12); }
+  .tabs button.active,.navtabs button.active { box-shadow:0 5px 0 rgba(30,27,75,.75),0 14px 30px rgba(56,150,248,.42),inset 0 1px 0 rgba(255,255,255,.28); }
+  input[type="email"],input[type="password"],input[type="text"],select,textarea {
+    box-shadow:inset 0 3px 10px rgba(0,0,0,.6),inset 0 -1px 0 rgba(125,211,252,.18),0 1px 0 rgba(255,255,255,.05); }
 </style>
 </head>
 <body>
