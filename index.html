@@ -311,6 +311,24 @@
       url("bg-robot.jpg?v=20261220b") center top / cover no-repeat; }
   .brand { display:none; }
   .wrap { padding-top:min(58vh,520px); }
+
+  /* 文字改黑色 */
+  body,.card,.card p,.hint,.note,.muted,label,.sec summary,.chip,.tabs button,.navtabs button,.member,.topbar,
+  input[type="email"],input[type="password"],input[type="text"],select,textarea { color:#000 !important; }
+  .card h2 { background:none; -webkit-background-clip:initial; background-clip:initial; color:#000 !important; }
+  .brand .sub { color:#000 !important; }
+  a,.ghost { color:#000 !important; }
+  .chip.on,.tabs button.active,.navtabs button.active,.btn { color:#fff !important; }
+  ::placeholder { color:#444 !important; }
+
+  /* 文字改金色 */
+  body,.card,.card p,.hint,.note,.muted,label,.sec summary,.chip,.tabs button,.navtabs button,.member,.topbar,
+  input[type="email"],input[type="password"],input[type="text"],select,textarea { color:#7a5200 !important; }
+  .card h2 { background:linear-gradient(92deg,#7a5200,#b8860b 45%,#d4af37 70%,#8a5a00);
+    -webkit-background-clip:text; background-clip:text; color:transparent !important; }
+  .brand .sub,a,.ghost { color:#8a5a00 !important; }
+  .chip.on,.tabs button.active,.navtabs button.active,.btn { color:#fff !important; }
+  ::placeholder { color:#a67c2e !important; }
 </style>
 </head>
 <body>
