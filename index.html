@@ -1246,9 +1246,9 @@ async function loadMembers() {
   const list = $("member-list");
   setMsg("admin-msg", "載入會員名單中…", "ok");
   let { data, error } = await sb.from("profiles")
-    .select("id,email,name,approved,is_owner,is_editor,created_at")
+    .select("id,email,name,approved,is_owner,is_editor,paid_plan,paid_until,created_at")
     .order("created_at", { ascending: true });
-  if (error && /name|is_editor/.test(error.message || "")) {
+  if (error && /name|is_editor|paid/.test(error.message || "")) {
     ({ data, error } = await sb.from("profiles")
       .select("id,email,approved,is_owner,created_at")
       .order("created_at", { ascending: true }));
@@ -1268,10 +1268,17 @@ async function loadMembers() {
     else if (m.is_editor) nameLine.innerHTML += '<span class="badge owner">小編</span>';
     else if (m.approved) nameLine.innerHTML += '<span class="badge ok">已開通</span>';
     else nameLine.innerHTML += '<span class="badge wait">待開通</span>';
+    if (m.paid_plan === "monthly") nameLine.innerHTML += '<span class="badge ok">月付</span>';
+    else if (m.paid_plan === "yearly") nameLine.innerHTML += '<span class="badge ok">年付</span>';
     info.appendChild(nameLine);
     info.appendChild(el("div", "meta", m.email));
     const when = m.created_at ? new Date(m.created_at).toLocaleString("zh-TW", { hour12: false }) : "";
     info.appendChild(el("div", "meta", "註冊時間：" + when));
+    if (m.paid_plan) {
+      const until = m.paid_until ? new Date(m.paid_until).toLocaleDateString("zh-TW") : "";
+      const expired = m.paid_until && new Date(m.paid_until) < new Date();
+      info.appendChild(el("div", "meta", (m.paid_plan === "yearly" ? "年付" : "月付") + "付費，到期日：" + until + (expired ? "（已到期）" : "")));
+    }
     row.appendChild(info);
     if (!m.is_owner && !(m.is_editor && !(currentProfile && currentProfile.is_owner))) {
       const btn = el("button", "btn small" + (m.approved ? " danger" : ""), m.approved ? "停用" : "開通");
@@ -1292,6 +1299,25 @@ async function loadMembers() {
         loadMembers();
       });
       row.appendChild(btn);
+      const paySel = el("select", "paysel");
+      [["", "未付費"], ["monthly", "月付"], ["yearly", "年付"]].forEach(([v, label]) => {
+        const opt = el("option", null, label); opt.value = v; paySel.appendChild(opt);
+      });
+      paySel.value = m.paid_plan || "";
+      paySel.title = "付費加注";
+      paySel.addEventListener("change", async () => {
+        const plan = paySel.value;
+        const until = new Date();
+        if (plan === "monthly") until.setMonth(until.getMonth() + 1);
+        else if (plan === "yearly") until.setFullYear(until.getFullYear() + 1);
+        const { error: payErr } = await sb.from("profiles")
+          .update({ paid_plan: plan, paid_until: plan ? until.toISOString() : null, approved: plan ? true : m.approved })
+          .eq("id", m.id);
+        if (payErr) { setMsg("admin-msg", "付費加注失敗：" + friendlyError(payErr)); return; }
+        toast((m.name || m.email) + (plan === "monthly" ? " 已加注月付" : plan === "yearly" ? " 已加注年付" : " 已取消付費加注"));
+        loadMembers();
+      });
+      row.appendChild(paySel);
     }
     list.appendChild(row);
   }
