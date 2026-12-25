@@ -962,6 +962,47 @@ function buildChinesePrompt(a, L, type) {
   return lines.join("\n");
 }
 
+
+/* ===== 按下產生後：系統自動優化補強（補齊未選元素，讓提示詞更完整） ===== */
+function autoOptimize(a, L, type) {
+  const zh = ["【AI自動優化補強】"];
+  const en = ["[Auto-optimized enhancement]"];
+  zh.push("畫面層次：前景有引導視線的元素、中景主體清楚突出、背景有景深層次不搶戲，三層分明、空間感強。");
+  en.push("Layered depth: a foreground element guiding the eye, the subject sharp and dominant in the midground, background with depth that never steals focus, strong sense of space.");
+  zh.push("構圖與焦點：主體位於視覺黃金點，視線第一眼落在主體臉部／核心產品，畫面平衡不擁擠，適當留白。");
+  en.push("Composition: subject on the visual sweet spot, eye lands first on the face or hero product, balanced frame, clean negative space.");
+  if (!a.lighting) {
+    zh.push("光影補強：主光塑造立體感、輪廓光勾邊與背景分離、補光柔和不死黑，高光不過曝、暗部有細節。");
+    en.push("Lighting enhancement: key light for dimension, rim light separating subject from background, soft fill, no blown highlights, detail retained in shadows.");
+  }
+  if (!a.mood) {
+    zh.push("氛圍補強：高級電影氛圍，情緒明確但不浮誇，色調統一、質感一致。");
+    en.push("Atmosphere: premium cinematic mood, clear but restrained emotion, unified color grade.");
+  }
+  zh.push("細節質感：材質紋理真實細膩，皮膚有自然紋理與光澤，邊緣銳利乾淨，無塑膠感、無塗抹感。");
+  en.push("Texture detail: true-to-life material texture, natural skin texture and sheen, clean sharp edges, no plastic or smeared look.");
+  zh.push("品質錨定：高解析、焦點銳利、專業攝影與平面設計品質，逼真寫實、無 AI 感。");
+  en.push("Quality anchor: high resolution, tack-sharp focus, professional photography and graphic-design quality, photorealistic, no AI look.");
+  zh.push("一致性鎖定：人物臉孔、髮型、服裝、產品外觀與品牌文字全程不變、不漂移、不變形；文字原字呈現、繁體中文正確無誤。");
+  en.push("Consistency lock: face, hairstyle, outfit, product appearance and brand text stay identical throughout, no drift or warping; text rendered exactly as written, Traditional Chinese 100% correct.");
+  if (type === "t2i") {
+    zh.push("海報級完成度：版面層級清楚，標題區與主體不打架，可直接作封面／海報使用。");
+    en.push("Poster-grade finish: clear layout hierarchy, title area and subject never clash, ready to use as cover or poster.");
+  } else {
+    zh.push("動態補強：動作連續自然、起訖清楚，運鏡穩定流暢不抖動，人物不瞬移、不穿模，音畫同步。");
+    en.push("Motion enhancement: continuous natural movement with clear start and end, smooth stable camera, no teleporting or clipping, audio in sync with picture.");
+    zh.push("爆款結構：第一秒強畫面勾住目光，中段每幾秒有新變化，結尾有記憶點、可無縫重播。");
+    en.push("Viral structure: striking first second, a fresh visual change every few seconds, memorable ending that loops seamlessly.");
+  }
+  if (type === "storyboard") {
+    zh.push("分鏡銜接補強：道具位置、人物站位、光線方向與前後鏡完全延續，剪接點藏在動作裡。");
+    en.push("Storyboard continuity: props, blocking and light direction carry over exactly between shots, cuts hidden inside motion.");
+  }
+  zh.push("避雷清單：不要多餘手指、不要扭曲臉孔、不要亂碼文字、不要浮水印、不要低畫質模糊。");
+  en.push("Avoid: extra fingers, distorted faces, garbled text, watermarks, low-resolution blur.");
+  return { zh: zh.join("\n"), en: en.join(" ") };
+}
+
 function buildGenerator() {
   if (generatorBuilt) return;
   generatorBuilt = true;
@@ -1251,14 +1292,15 @@ function generate() {
       const seamless = "Seamless continuity: " + role + ". Same character, face, outfit, hairstyle, lighting, color grade and scene geography as every other shot, 100% consistent, no character drift. "
         + (prevBeat ? "First frame must exactly match the last frame of the previous shot (" + prevBeat + "), same camera position, subject size and motion direction, invisible match cut, no jump, no reset. " : "Opening frame designed to match the final frame for a perfect loop. ")
         + (nextBeat ? "End mid-motion flowing directly into the next shot (" + nextBeat + "), motion direction and speed carried over, seamless one-take feeling." : "Final frame matches the opening frame composition for seamless replay loop.");
-      const prompt = adapt(a.model, L) + "\n" + seamless;
+      const optSb = autoOptimize(a2, L, "storyboard");
+      const prompt = adapt(a.model, L) + "\n" + seamless + "\n" + optSb.en;
       const roleZh = i === 0 ? "鉤子鏡：第一秒最強畫面、立刻勾住好奇心、不慢熱開場"
         : i === beats.length - 1 ? "揭曉鏡：揭曉答案、記憶點定格、無縫循環回第一鏡"
         : "留存鏡：給新資訊或畫面變化、懸念未解、讓觀眾繼續看";
       const seamlessZh = "無縫接軌：" + roleZh + "。人物臉孔、服裝、髮型、光線、色調、場景位置與其他每一鏡 100% 一致、不漂移。"
         + (prevBeat ? "第一幀必須與上一鏡（" + prevBeat + "）最後一幀完全相同，機位、人物大小、運動方向一致，隱形匹配剪輯、不跳接、不重置。" : "開場構圖與最後一幀對應，完美循環。")
         + (nextBeat ? "結尾在動作中直接流入下一鏡（" + nextBeat + "），運動方向與速度延續，一鏡到底無縫感。" : "最後一幀與開場構圖一致，無縫重播循環。");
-      const promptZh = buildChinesePrompt(a2, L, "storyboard") + "\n" + seamlessZh;
+      const promptZh = buildChinesePrompt(a2, L, "storyboard") + "\n" + seamlessZh + "\n" + optSb.zh;
       const t0 = i * beatSec, t1 = (i + 1) * beatSec;
       const tc = s => String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
       const card = el("div", "shotcard");
@@ -1292,13 +1334,14 @@ function generate() {
     let prompt = adapt(a.model, L);
     const isImage = !!DATA.IMAGE_MODELS[a.model];
     if (!isImage && a.duration) prompt += "\nDuration: " + a.duration + " seconds.";
-    $("out-text").value = prompt;
-    $("out-text-zh").value = buildChinesePrompt(a, L, genType);
+    const opt = autoOptimize(a, L, genType);
+    $("out-text").value = prompt + "\n" + opt.en;
+    $("out-text-zh").value = buildChinesePrompt(a, L, genType) + "\n" + opt.zh;
     meta.textContent = "模式：" + (MODE_LABELS[a.mode] || a.mode) + "｜模型：" + modelLabel(a.model) +
       (isImage ? "｜文生圖（靜態圖）" : "｜秒數：" + a.duration + " 秒") +
       "｜風格：" + (a.style || "電影寫實") +
       (a.camera ? "｜相機：" + DATA.CAMERAS[a.camera].zh : "") +
-      (a.persona ? "｜人設：" + a.persona : "");
+      (a.persona ? "｜人設：" + a.persona : "") + "｜已自動優化補強";
     expPre.textContent = explain(L);
   }
   outCard.scrollIntoView({ behavior: "smooth", block: "start" });
