@@ -1020,6 +1020,60 @@ function autoOptimize(a, L, type) {
   return { zh: zh.join("\n"), en: en.join(" ") };
 }
 
+
+/* ===== 分鏡腳本全面補強：全片總覽＋每一鏡全項目 ===== */
+function storyboardOverview(a, beats, beatSec) {
+  const total = beats.length * beatSec;
+  const zh = ["【分鏡全片總覽・全面補強】",
+    "全片規格：共 " + beats.length + " 鏡、每鏡 " + beatSec + " 秒、總長 " + total + " 秒，模型：" + modelLabel(a.model) + "。",
+    "敘事架構：" + (a.narrative || "鉤子→留存→揭曉") + "；第一鏡強鉤子、中段懸念留存、最後一鏡揭曉加記憶點並無縫循環回第一鏡。",
+    "人物錨點（全片鎖定）：同一人物、同一臉孔、同一髮型、同一服裝、同一身材比例，每一鏡 100% 一致、不換人、不漂移。",
+    "場景錨點（全片鎖定）：同一場景地理位置、道具擺放、光線方向、色調氛圍全片延續，空間邏輯不跳變。",
+    "節奏設計：每鏡一個主要動作、一個資訊點，前 3 秒抓住目光，每鏡結尾留小懸念推向下一鏡，零冷場。",
+    "聲音設計：音樂情緒全片統一並在揭曉鏡推到高點，環境音真實，對白口型同步，音量平衡。",
+    "文字與品牌：品牌與文字內容原字呈現、繁體中文正確，字幕不遮臉、不遮核心產品。",
+    "生成順序建議：先生成第一鏡定錨人物與場景，再用首尾幀／參考圖逐鏡延續，逐鏡檢查臉孔與服裝一致再往下。",
+    "全片避雷：不要換臉換裝、不要場景跳變、不要道具消失或多出、不要亂碼文字、不要動作瞬移穿模。"].join("\n");
+  const en = ["[Storyboard overview - fully enhanced]",
+    beats.length + " shots, " + beatSec + " seconds each, " + total + " seconds total, model: " + modelLabel(a.model) + ".",
+    "Narrative: hook, retention, payoff; seamless loop from last shot back to first.",
+    "Character anchor locked across all shots: same person, face, hairstyle, outfit and proportions, 100% consistent.",
+    "Scene anchor locked: same geography, props, light direction and colour grade throughout.",
+    "Pacing: one main action and one information point per shot, small cliffhanger into the next shot, zero dead air.",
+    "Sound: unified music emotion peaking at the payoff, believable ambience, lip-synced dialogue.",
+    "Text and brand exact as written, Traditional Chinese correct, subtitles never cover face or hero product.",
+    "Generation order: anchor character and scene in shot 1, then continue shot by shot with first/last frames or reference images."].join(" ");
+  return { zh, en };
+}
+function storyboardShotEnhance(a, L, i, total, beat, beatSec) {
+  const role = i === 0 ? "鉤子鏡" : (i === total - 1 ? "揭曉鏡" : "留存鏡");
+  const zh = ["【本鏡全面補強・第 " + (i + 1) + "／" + total + " 鏡・" + role + "・" + beatSec + " 秒】",
+    "戲劇目的：本鏡只完成一個任務——「" + beat + "」，資訊清楚、情緒到位，觀眾一眼看懂並想看下一鏡。",
+    "景別與角度：" + L.shot + "、" + L.angle + "，主體大小與前後鏡銜接合理，視線方向遵守 180 度軸線、不跳軸。",
+    "運鏡設計：" + L.move + "，速度均勻、焦點跟隨主體不脫焦，起幅與落幅構圖都完整好看。",
+    "動作分解：動作有起勢、過程、收勢三段，肢體協調自然，結尾停在可銜接下一鏡的姿勢與方向。",
+    "表情情緒：表情與本鏡情緒同步變化，眼神有方向有焦點，不僵硬、不假笑、不呆滯。",
+    "站位與空間：人物站位、與道具和背景的距離關係清楚，前景中景背景三層分明，不穿模不重疊錯誤。",
+    "光影色調：光線方向、強弱、色溫與全片一致，臉部受光立體，陰影有層次，高光不過曝。",
+    "聲音節奏：本鏡音效／音樂重拍對準動作關鍵點，對白口型同步，環境音與場景相符。",
+    "轉場銜接：本鏡第一幀接上一鏡最後一幀、本鏡最後一幀流入下一鏡，剪接點藏在動作裡，無縫一鏡到底感。",
+    "首尾幀鎖定：首幀與尾幀的人物位置、大小、姿勢方向明確，生成時以此為準、不隨機漂移。",
+    "一致性檢查：臉孔、髮型、服裝、道具、場景、色調與全片錨點逐項一致，文字原字正確。",
+    "本鏡避雷：不要多手指、不要臉部變形、不要道具消失、不要背景跳變、不要亂碼、不要抖動模糊。"].join("\n");
+  const en = ["[Shot " + (i + 1) + "/" + total + " fully enhanced, " + beatSec + "s]",
+    "Purpose: this shot completes one task only: " + beat + ".",
+    "Framing " + L.shot + ", " + L.angle + ", eyeline respects the 180-degree axis.",
+    "Camera move: " + L.move + ", even speed, focus tracks subject, clean start and end frames.",
+    "Action in three beats: preparation, execution, settle into a pose that flows into the next shot.",
+    "Expression matches the emotion of this shot, directed gaze, never stiff.",
+    "Blocking and spatial layers clear, no clipping or wrong overlap.",
+    "Light direction, intensity and colour temperature match the whole film, dimensional face lighting.",
+    "Sound beat lands on the key action moment, lip-synced dialogue, matching ambience.",
+    "First frame matches previous shot last frame, last frame flows into next shot, cut hidden in motion.",
+    "Consistency check: face, hairstyle, outfit, props, scene and grade match the film anchors exactly."].join(" ");
+  return { zh, en };
+}
+
 function buildGenerator() {
   if (generatorBuilt) return;
   generatorBuilt = true;
@@ -1298,6 +1352,18 @@ function generate() {
     const beatSec = parseInt(a.beat_seconds || "8", 10) || 8;
     meta.textContent = "分鏡腳本：共 " + beats.length + " 鏡｜模型：" + modelLabel(a.model) +
       "｜模式：" + (MODE_LABELS[a.mode] || a.mode) + "｜每鏡 " + beatSec + " 秒，共 " + beats.length * beatSec + " 秒";
+    const ov = storyboardOverview(a, beats, beatSec);
+    const ovCard = el("div", "shotcard");
+    ovCard.appendChild(el("h3", null, "分鏡全片總覽（全面補強）"));
+    ovCard.appendChild(fieldLabel("中文總覽"));
+    const ovZh = el("textarea", "out"); ovZh.readOnly = true; ovZh.value = ov.zh; ovCard.appendChild(ovZh);
+    const ovBtnZh = el("button", "btn small", "複製總覽中文"); ovBtnZh.type = "button"; ovBtnZh.style.marginTop = "10px";
+    ovBtnZh.addEventListener("click", () => copyText(ovZh.value)); ovCard.appendChild(ovBtnZh);
+    ovCard.appendChild(fieldLabel("英文總覽"));
+    const ovEn = el("textarea", "out"); ovEn.readOnly = true; ovEn.value = ov.en; ovCard.appendChild(ovEn);
+    const ovBtnEn = el("button", "btn small ghost", "複製總覽英文"); ovBtnEn.type = "button"; ovBtnEn.style.marginTop = "10px";
+    ovBtnEn.addEventListener("click", () => copyText(ovEn.value)); ovCard.appendChild(ovBtnEn);
+    shotsBox.appendChild(ovCard);
     beats.forEach((beat, i) => {
       const a2 = Object.assign({}, a, { action: beat, duration: String(beatSec) });
       const L = buildLayers(a2);
@@ -1310,14 +1376,15 @@ function generate() {
         + (prevBeat ? "First frame must exactly match the last frame of the previous shot (" + prevBeat + "), same camera position, subject size and motion direction, invisible match cut, no jump, no reset. " : "Opening frame designed to match the final frame for a perfect loop. ")
         + (nextBeat ? "End mid-motion flowing directly into the next shot (" + nextBeat + "), motion direction and speed carried over, seamless one-take feeling." : "Final frame matches the opening frame composition for seamless replay loop.");
       const optSb = autoOptimize(a2, L, "storyboard");
-      const prompt = adapt(a.model, L) + "\n" + seamless + "\n" + optSb.en;
+      const sbEnh = storyboardShotEnhance(a2, L, i, beats.length, beat, beatSec);
+      const prompt = adapt(a.model, L) + "\n" + seamless + "\n" + optSb.en + "\n" + sbEnh.en;
       const roleZh = i === 0 ? "鉤子鏡：第一秒最強畫面、立刻勾住好奇心、不慢熱開場"
         : i === beats.length - 1 ? "揭曉鏡：揭曉答案、記憶點定格、無縫循環回第一鏡"
         : "留存鏡：給新資訊或畫面變化、懸念未解、讓觀眾繼續看";
       const seamlessZh = "無縫接軌：" + roleZh + "。人物臉孔、服裝、髮型、光線、色調、場景位置與其他每一鏡 100% 一致、不漂移。"
         + (prevBeat ? "第一幀必須與上一鏡（" + prevBeat + "）最後一幀完全相同，機位、人物大小、運動方向一致，隱形匹配剪輯、不跳接、不重置。" : "開場構圖與最後一幀對應，完美循環。")
         + (nextBeat ? "結尾在動作中直接流入下一鏡（" + nextBeat + "），運動方向與速度延續，一鏡到底無縫感。" : "最後一幀與開場構圖一致，無縫重播循環。");
-      const promptZh = buildChinesePrompt(a2, L, "storyboard") + "\n" + seamlessZh + "\n" + optSb.zh;
+      const promptZh = buildChinesePrompt(a2, L, "storyboard") + "\n" + seamlessZh + "\n" + optSb.zh + "\n" + sbEnh.zh;
       const t0 = i * beatSec, t1 = (i + 1) * beatSec;
       const tc = s => String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
       const card = el("div", "shotcard");
