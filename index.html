@@ -963,43 +963,60 @@ function buildChinesePrompt(a, L, type) {
 }
 
 
-/* ===== 按下產生後：系統自動優化補強（補齊未選元素，讓提示詞更完整） ===== */
+/* ===== 按下產生後：全面性自動優化（主體到結尾全層補齊，不只單一補強） ===== */
 function autoOptimize(a, L, type) {
-  const zh = ["【AI自動優化補強】"];
-  const en = ["[Auto-optimized enhancement]"];
-  zh.push("畫面層次：前景有引導視線的元素、中景主體清楚突出、背景有景深層次不搶戲，三層分明、空間感強。");
-  en.push("Layered depth: a foreground element guiding the eye, the subject sharp and dominant in the midground, background with depth that never steals focus, strong sense of space.");
-  zh.push("構圖與焦點：主體位於視覺黃金點，視線第一眼落在主體臉部／核心產品，畫面平衡不擁擠，適當留白。");
-  en.push("Composition: subject on the visual sweet spot, eye lands first on the face or hero product, balanced frame, clean negative space.");
-  if (!a.lighting) {
-    zh.push("光影補強：主光塑造立體感、輪廓光勾邊與背景分離、補光柔和不死黑，高光不過曝、暗部有細節。");
-    en.push("Lighting enhancement: key light for dimension, rim light separating subject from background, soft fill, no blown highlights, detail retained in shadows.");
-  }
-  if (!a.mood) {
-    zh.push("氛圍補強：高級電影氛圍，情緒明確但不浮誇，色調統一、質感一致。");
-    en.push("Atmosphere: premium cinematic mood, clear but restrained emotion, unified color grade.");
-  }
-  zh.push("細節質感：材質紋理真實細膩，皮膚有自然紋理與光澤，邊緣銳利乾淨，無塑膠感、無塗抹感。");
-  en.push("Texture detail: true-to-life material texture, natural skin texture and sheen, clean sharp edges, no plastic or smeared look.");
-  zh.push("品質錨定：高解析、焦點銳利、專業攝影與平面設計品質，逼真寫實、無 AI 感。");
-  en.push("Quality anchor: high resolution, tack-sharp focus, professional photography and graphic-design quality, photorealistic, no AI look.");
-  zh.push("一致性鎖定：人物臉孔、髮型、服裝、產品外觀與品牌文字全程不變、不漂移、不變形；文字原字呈現、繁體中文正確無誤。");
-  en.push("Consistency lock: face, hairstyle, outfit, product appearance and brand text stay identical throughout, no drift or warping; text rendered exactly as written, Traditional Chinese 100% correct.");
+  const zh = ["【AI全面優化版】以下元素已全面補齊，與上方選項一起使用："];
+  const en = ["[Fully optimized] All elements below are completed and work together with the selections above:"];
+  const add = (z, e) => { zh.push(z); en.push(e); };
+  add("一、主體完整性：主體身分、年齡感、臉部特徵清楚一致，五官立體、眼神有光、表情自然有情緒，不僵硬、不假笑。",
+      "Subject completeness: clear consistent identity and age, dimensional facial features, lively eyes, natural expressive emotion, never stiff or fake-smiling.");
+  if (!a.expression) add("二、表情補齊：自信溫暖的表情，嘴角自然上揚，眼神直視或看向畫面焦點，親和力強。",
+      "Expression completed: confident warm expression, natural smile, gaze toward camera or focal point, approachable.");
+  if (!a.pose) add("三、姿勢補齊：姿勢挺拔自然，手部動作有目的、不懸空不尷尬，身體語言傳達自信與專業。",
+      "Pose completed: upright natural posture, purposeful hand gestures, confident professional body language.");
+  if (!a.outfit && !a.outfit_custom) add("四、造型補齊：服裝合身有質感、配色與場景協調，髮型整齊有層次，整體造型符合身分與品牌調性。",
+      "Styling completed: well-fitted quality outfit harmonising with the scene, neat layered hairstyle, look matching identity and brand tone.");
+  add("五、場景環境：場景有真實空間感與生活／工作細節，前景、中景、背景三層分明，背景不搶主體、無雜亂干擾物。",
+      "Environment: real spatial depth with believable details, clear foreground-midground-background layers, background never steals focus, no clutter.");
+  add("六、道具與互動：關鍵道具位置合理、與主體有自然互動，產品／物件比例正確、透視正確、不漂浮不穿模。",
+      "Props and interaction: key props placed logically with natural interaction, correct scale and perspective, no floating or clipping.");
+  if (!a.time_of_day && !a.weather) add("七、時間與氛圍：光線時間感明確，空氣有通透感與氛圍層次，畫面有呼吸感、不死板。",
+      "Time and atmosphere: clear time-of-day light, transparent airy atmosphere with depth, the frame breathes.");
+  add("八、構圖法則：主體在視覺黃金點，視線動線順暢，留白恰當，畫面平衡有張力，第一眼就抓住目光。",
+      "Composition: subject on the visual sweet spot, smooth eye path, balanced negative space and tension, grabs attention at first glance.");
+  add("九、攝影鏡頭：焦段與景深符合畫面目的，焦點精準落在主體，散景柔美自然，無畸變、無魚眼拉扯。",
+      "Camera and lens: focal length and depth of field fit the purpose, focus locked on subject, creamy natural bokeh, no distortion.");
+  add("十、光影全面：主光塑形、輪廓光勾邊、補光柔和，陰影有方向有層次，高光不過曝、暗部保留細節，立體感強。",
+      "Full lighting: shaping key light, rim light for separation, soft fill, directional layered shadows, no blown highlights, shadow detail retained, strong dimension.");
+  add("十一、色彩全面：主色、輔色、點綴色比例協調，膚色自然健康，整體色調統一高級、不偏色不髒色。",
+      "Full colour: harmonious primary, secondary and accent colours, natural healthy skin tones, unified premium grade, no colour cast.");
+  add("十二、材質細節：皮膚、髮絲、布料、金屬、玻璃等材質紋理真實細膩，反射與光澤符合物理，無塑膠感、無塗抹感。",
+      "Material detail: true-to-life skin, hair, fabric, metal and glass textures, physically correct reflections, no plastic or smeared look.");
+  if (a.brand_text || a.text_content) add("十三、文字品牌：所有文字原字呈現、繁體中文百分之百正確，字型與版面層級清楚，文字不遮主體臉部與核心產品。",
+      "Text and brand: all text exactly as written, Traditional Chinese 100% correct, clear type hierarchy, text never covers face or hero product.");
+  add("十四、品質錨定：高解析、銳利乾淨、專業攝影師與平面設計師共同完成的水準，逼真寫實、完全無 AI 感。",
+      "Quality anchor: high resolution, sharp and clean, professional photographer plus graphic designer standard, photorealistic with zero AI look.");
+  add("十五、一致性鎖定：臉孔、髮型、服裝、身材、產品外觀、品牌標誌全程一致不漂移、不變形、不換人。",
+      "Consistency lock: face, hairstyle, outfit, body, product appearance and logo identical throughout, no drift, warping or identity change.");
   if (type === "t2i") {
-    zh.push("海報級完成度：版面層級清楚，標題區與主體不打架，可直接作封面／海報使用。");
-    en.push("Poster-grade finish: clear layout hierarchy, title area and subject never clash, ready to use as cover or poster.");
+    add("十六、海報完成度：版面層級清楚、主標題區與主體互不打架，成品可直接作封面、海報、社群主圖使用。",
+        "Poster finish: clear layout hierarchy, headline area and subject in harmony, ready as cover, poster or social hero image.");
   } else {
-    zh.push("動態補強：動作連續自然、起訖清楚，運鏡穩定流暢不抖動，人物不瞬移、不穿模，音畫同步。");
-    en.push("Motion enhancement: continuous natural movement with clear start and end, smooth stable camera, no teleporting or clipping, audio in sync with picture.");
-    zh.push("爆款結構：第一秒強畫面勾住目光，中段每幾秒有新變化，結尾有記憶點、可無縫重播。");
-    en.push("Viral structure: striking first second, a fresh visual change every few seconds, memorable ending that loops seamlessly.");
+    add("十六、動作全面：動作起訖清楚、連續自然有節奏，肢體協調不僵硬，人物不瞬移、不穿模、不變形。",
+        "Full motion: clear start and end, continuous natural rhythm, coordinated limbs, no teleporting, clipping or warping.");
+    add("十七、運鏡全面：運鏡穩定流暢有目的，推拉搖移速度均勻，焦點跟隨主體不脫焦，畫面不抖動。",
+        "Full camera movement: smooth purposeful moves at even speed, focus tracks the subject, zero shake.");
+    add("十八、音訊全面：環境音真實、對白口型同步、音樂情緒與畫面節奏一致，音量平衡不吵雜。",
+        "Full audio: believable ambience, lip-synced dialogue, music emotion matching picture rhythm, balanced levels.");
+    add("十九、爆款結構：第一秒強鉤子、中段每幾秒新變化與懸念、結尾記憶點加無縫循環，讓人看完還想重播轉發。",
+        "Viral structure: strong first-second hook, fresh change and suspense every few seconds, memorable seamless-loop ending that invites replay and sharing.");
   }
   if (type === "storyboard") {
-    zh.push("分鏡銜接補強：道具位置、人物站位、光線方向與前後鏡完全延續，剪接點藏在動作裡。");
-    en.push("Storyboard continuity: props, blocking and light direction carry over exactly between shots, cuts hidden inside motion.");
+    add("二十、分鏡全面銜接：每一鏡人物站位、道具位置、光線方向、色調與前後鏡完全延續，剪接點藏在動作裡，一鏡到底無縫感。",
+        "Full storyboard continuity: blocking, props, light direction and grade carry over exactly, cuts hidden inside motion, seamless one-take feeling.");
   }
-  zh.push("避雷清單：不要多餘手指、不要扭曲臉孔、不要亂碼文字、不要浮水印、不要低畫質模糊。");
-  en.push("Avoid: extra fingers, distorted faces, garbled text, watermarks, low-resolution blur.");
+  add("避雷清單：不要多餘或缺失手指、不要扭曲臉孔、不要亂碼錯字、不要浮水印、不要低畫質、不要過度磨皮、不要比例失調。",
+      "Avoid list: no extra or missing fingers, no distorted faces, no garbled text, no watermarks, no low quality, no over-smoothing, no wrong proportions.");
   return { zh: zh.join("\n"), en: en.join(" ") };
 }
 
@@ -1341,7 +1358,7 @@ function generate() {
       (isImage ? "｜文生圖（靜態圖）" : "｜秒數：" + a.duration + " 秒") +
       "｜風格：" + (a.style || "電影寫實") +
       (a.camera ? "｜相機：" + DATA.CAMERAS[a.camera].zh : "") +
-      (a.persona ? "｜人設：" + a.persona : "") + "｜已自動優化補強";
+      (a.persona ? "｜人設：" + a.persona : "") + "｜已全面優化";
     expPre.textContent = explain(L);
   }
   outCard.scrollIntoView({ behavior: "smooth", block: "start" });
