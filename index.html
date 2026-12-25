@@ -1059,6 +1059,7 @@ function storyboardShotEnhance(a, L, i, total, beat, beatSec) {
     "轉場銜接：本鏡第一幀接上一鏡最後一幀、本鏡最後一幀流入下一鏡，剪接點藏在動作裡，無縫一鏡到底感。",
     "首尾幀鎖定：首幀與尾幀的人物位置、大小、姿勢方向明確，生成時以此為準、不隨機漂移。",
     "一致性檢查：臉孔、髮型、服裝、道具、場景、色調與全片錨點逐項一致，文字原字正確。",
+    "表現類型：" + (a.story_type === "ad" ? "廣告性——前3秒強鉤子、痛點到解法、效果看得見、結尾品牌記憶點與行動呼籲" : a.story_type === "film" ? "電影感——電影級構圖與光影、情感弧線、長鏡頭餘韻、每一幀都像電影劇照" : "故事性——起承轉合、人物情感變化、懸念與揭曉、讓人想看完"),
     "本鏡避雷：不要多手指、不要臉部變形、不要道具消失、不要背景跳變、不要亂碼、不要抖動模糊。"].join("\n");
   const en = ["[Shot " + (i + 1) + "/" + total + " fully enhanced, " + beatSec + "s]",
     "Purpose: this shot completes one task only: " + beat + ".",
@@ -1177,19 +1178,43 @@ const STORY_ARCS = [
   { name: "匠人匠心", beats: ["匠人雙手特寫，專注製作{T}", "原料與工藝細節，質感拉滿", "{T}在光線下緩緩旋轉，成品誕生", "主角接過{T}，珍惜地捧著", "主角使用{T}，感受工藝的溫度", "主角與匠人相視點頭，傳承感", "品牌與{T}定格，匠心收尾"] },
   { name: "未來覺醒", beats: ["未來城市中主角收到{T}的訊號", "全息介面展開，{T}登場", "主角啟動{T}，科技光流環繞", "主角狀態全面升級，數據與光效飛舞", "主角走進未來場景，成為焦點", "城市燈光為主角點亮", "主角與{T}望向未來，覺醒收尾並循環"] }
 ];
-function storyBeats(theme, count) {
+
+STORY_ARCS.push(
+  { name: "廣告爆款", type: "ad", beats: ["{T}強鉤子特寫，0.5秒抓住目光", "痛點場景，主角困擾表情", "{T}登場，解決方案亮相", "使用{T}，效果立刻看見", "旁人驚嘆反應，社會證明", "主角自信笑容，產品同框", "品牌金句大字定格，行動呼籲收尾"] },
+  { name: "廣告對比", type: "ad", beats: ["使用前：主角狀態不佳，灰暗色調", "主角拿起{T}，畫面轉亮", "使用{T}過程特寫，質感拉滿", "使用後：主角煥然一新，明亮色調", "前後對比同框，效果一目了然", "主角推薦表情，產品英雄定格收尾"] },
+  { name: "電影敘事", type: "film", beats: ["電影級開場，{T}在光影中緩緩登場", "主角命運轉折，遇見{T}", "主角與{T}的情感連結建立", "衝突與考驗，主角堅持", "高潮時刻，{T}發揮關鍵作用", "主角蛻變，情感爆發", "電影級收尾長鏡頭，餘韻無窮"] },
+  { name: "電影懸念", type: "film", beats: ["懸念開場，{T}的秘密引人好奇", "主角追尋真相，步步接近{T}", "關鍵線索出現，張力上升", "真相揭曉，{T}驚艷登場", "主角抉擇，命運改變", "情感落點，主角與{T}定格", "懸念循環回開頭，意猶未盡"] }
+);
+STORY_ARCS.forEach(a => { if (!a.type) a.type = "story"; });
+function storyBeats(theme, count, type) {
   const t = theme || "產品";
-  const arc = STORY_ARCS[Math.floor(Math.random() * STORY_ARCS.length)];
-  let beats = arc.beats.map(b => b.split("{T}").join(t));
-  const fillers = ["主角與" + t + "互動特寫，情緒遞進", "場景轉換，" + t + "在新環境中依然亮眼", "旁人反應鏡頭，襯托" + t + "的效果", "細節特寫，" + t + "質感與光影拉滿", "主角表情變化，故事張力上升", "節奏加快的蒙太奇，" + t + "多角度展示"];
-  while (beats.length < count) {
-    const f = fillers[Math.floor(Math.random() * fillers.length)];
-    beats.splice(beats.length - 1, 0, f);
-  }
-  if (beats.length > count) {
-    beats = beats.slice(0, count - 1).concat([beats[beats.length - 1]]);
-  }
-  return { arc: arc.name, beats };
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  const setting = pick(["清晨的城市街頭", "高級美容沙龍", "陽光灑落的窗邊", "未來感十足的展演空間", "溫暖的家中", "熱鬧的市集", "靜謐的森林小徑", "海邊的黃金時刻", "質感咖啡館", "霓虹閃爍的夜街", "花園露台", "專業攝影棚"]);
+  const mood = pick(["溫暖療癒", "熱血勵志", "浪漫心動", "神秘懸念", "清新明亮", "高級奢華", "青春活力", "沉穩專業", "夢幻唯美", "爆笑趣味"]);
+  const motif = pick(["光影流動", "花瓣飛舞", "水光折射", "金色粒子", "微風吹拂", "鏡面反射", "慢動作特寫", "色彩漸變", "星光閃爍", "霧氣繚繞"]);
+  const hero = pick(["主角", "女主角", "男主角", "年輕創業者", "美容師", "上班族", "媽媽", "學生", "藝術家", "職人"]);
+  const hooks = ["{H}在{S}醒來，狀態低迷，強鉤子開場，{M}氛圍", "特寫：{T}在{S}閃耀登場，懸念拉滿", "{H}收到一個神秘包裹，裡面是{T}", "倒敘開場：{H}光芒四射，回望一切的起點", "{H}在{S}遇見{T}，命運的相遇慢動作", "一句金句字幕浮現，{H}與{T}同框", "{H}站在{S}，望著{T}下定決心", "鏡頭穿越{S}，最終落在{T}上"];
+  const setups = ["{H}的日常與困擾，觀眾產生共鳴", "{H}努力卻總差一步，情緒鋪陳", "身邊的人不看好{H}，張力建立", "{H}看著鏡中的自己，渴望改變", "{H}在{S}忙碌，{T}靜靜等待被發現"];
+  const desires = ["{H}第一次拿起{T}，小心翼翼又期待", "{H}仔細端詳{T}，被質感打動", "朋友向{H}推薦{T}，{H}半信半疑", "{H}在{S}發現{T}，眼睛一亮"];
+  const obstacles = ["使用前的小插曲，{H}差點放棄", "時間壓力下，{H}必須做出選擇", "旁人的質疑讓{H}動搖", "突發狀況考驗{H}與{T}"];
+  const uses = ["{H}使用{T}的瞬間，{V}，效果展開", "{T}特寫，質感與光影拉滿，{H}驚喜", "{H}與{T}互動，{M}情緒遞進", "使用過程蒙太奇，多角度展示{T}"];
+  const turns = ["變化開始發生，{H}驚喜地發現不同", "身邊的人注意到{H}的改變，投來目光", "{H}自信走進{S}，氣場全開", "關鍵時刻{T}發揮作用，局面逆轉"];
+  const climaxes = ["{H}站上焦點位置，光芒四射，{V}", "眾人驚嘆，{H}與{T}成為全場焦點", "{H}完成夢想目標，情感爆發", "高潮定格，{T}英雄主視覺"];
+  const endings = ["{H}與{T}定格，品牌金句收尾並循環回開頭", "{H}微笑望向鏡頭，{M}餘韻收尾", "明日清晨循環，美好成為日常", "{T}與品牌元素同框，記憶點定格"];
+  const adBeats = ["痛點場景：{H}困擾表情，觀眾秒懂", "{T}登場，解決方案亮相，強對比", "使用{T}，效果立刻看見", "旁人驚嘆，社會證明", "品牌金句大字定格，行動呼籲"];
+  const filmBeats = ["電影級長鏡頭，{H}在{S}緩緩前行", "光影特寫，{T}與{H}的情感連結", "沉默的抉擇時刻，張力拉滿", "情感爆發，{V}，電影級構圖", "餘韻長鏡頭，{H}望向遠方"];
+  const fill = s => s.split("{T}").join(t).split("{H}").join(hero).split("{S}").join(setting).split("{M}").join(mood).split("{V}").join(motif);
+  let phases;
+  if (type === "ad") phases = [pick(hooks), pick(adBeats), pick(desires), pick(uses), pick(turns), pick(adBeats), pick(climaxes), pick(endings)];
+  else if (type === "film") phases = [pick(hooks), pick(setups), pick(filmBeats), pick(desires), pick(obstacles), pick(uses), pick(filmBeats), pick(climaxes), pick(endings)];
+  else phases = [pick(hooks), pick(setups), pick(desires), pick(obstacles), pick(uses), pick(turns), pick(climaxes), pick(endings)];
+  const extras = [pick(uses), pick(turns), pick(setups), pick(filmBeats), pick(adBeats), pick(desires), pick(obstacles), pick(climaxes)];
+  let beats = phases.map(fill);
+  let ei = 0;
+  while (beats.length < count) { beats.splice(beats.length - 1, 0, fill(extras[ei++ % extras.length])); }
+  if (beats.length > count) beats = beats.slice(0, count - 1).concat([beats[beats.length - 1]]);
+  const title = pick(["蛻變", "相遇", "覺醒", "奇蹟", "光芒", "心動", "逆襲", "日常", "夢想", "綻放"]) + "・" + mood + "・" + setting;
+  return { arc: "隨機發想《" + title + "》", beats };
 }
 
 function buildGenerator() {
@@ -1344,6 +1369,12 @@ function buildGenerator() {
     hint: "填主題、每鏡動作留空，按產生就隨機發想一個故事性分鏡腳本；每次按都有不同故事感覺",
     placeholder: "例：夏蒂紗凝乳讓疲憊的美容師重拾自信"
   });
+  makeSelect(sec, "f-story-type", "表現類型（點選）", [
+    { value: "random", label: "隨機（每次不同感覺）" },
+    { value: "story", label: "故事性" },
+    { value: "ad", label: "廣告性" },
+    { value: "film", label: "電影感" }
+  ], { none: false, value: "random", hint: "產生後就是故事／廣告／電影的表現" });
   makeSelect(sec, "f-shot-count", "自動發想鏡數", [6, 8, 9, 12, 16].map(n => ({ value: String(n), label: n + " 鏡" })),
     { none: false, value: "8", hint: "主題自動發想時使用" });
   makeText(sec, "f-beats", "每鏡動作（每行一鏡，可留空自動發想）", {
@@ -1457,6 +1488,7 @@ function collectInputs() {
     negative: txtVal("f-negative"),
     grid_size: selVal("f-grid-size") || "16",
     grid_subject: selVal("f-grid-subject") || "product",
+    story_type: selVal("f-story-type") || "random",
     grid_product: txtVal("f-grid-product"),
     grid_cells: txtVal("f-grid-cells"),
     ...Object.fromEntries(EXTRA_FIELDS.map(f => [f.key, selVal("f-x-" + f.key)]))
@@ -1517,7 +1549,7 @@ function generate() {
     if (!beats.length) {
       const theme = txtVal("f-theme") || a.grid_product || a.brand_text || a.subject || "";
       const count = parseInt(selVal("f-shot-count") || "8", 10) || 8;
-      const story = storyBeats(theme, count);
+      const story = storyBeats(theme, count, selVal("f-story-type") || "random");
       beats = story.beats;
       storyNote = "｜主題自動發想：" + (theme || "產品") + "｜故事線：" + story.arc + "（再按一次產生，換一個故事感覺）";
     }
