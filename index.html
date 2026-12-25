@@ -1103,19 +1103,55 @@ const GRID_CELLS = [
   ["產品極簡留白，雜誌封面級", "minimal negative space, magazine-cover grade"],
   ["產品結尾定格，品牌金句記憶點", "final freeze frame, brand slogan memory point"]
 ];
+
+const GRID_CELLS_PORTRAIT = [
+  ["人物英雄主視覺，正面看鏡頭，氣勢全開", "hero portrait, facing camera, full presence"],
+  ["人物四十五度角，側臉光影層次", "45-degree portrait, dimensional side lighting"],
+  ["人物側面輪廓，線條與氣質", "side profile, silhouette and temperament"],
+  ["人物背面回眸，故事感", "back view looking over shoulder, storytelling mood"],
+  ["人物俯視角度，構圖張力", "high-angle portrait, compositional tension"],
+  ["人物仰視角度，氣場與力量", "low-angle portrait, aura and power"],
+  ["臉部特寫，眼神與表情細節", "face close-up, eyes and expression detail"],
+  ["人物微笑瞬間，親和力", "smiling moment, approachability"],
+  ["人物沉思表情，深度與情緒", "contemplative expression, depth and emotion"],
+  ["人物行走動態，步伐與衣著飄動", "walking motion, stride and flowing outfit"],
+  ["人物手持產品，人物與產品同框", "person holding product, both in frame"],
+  ["人物使用產品瞬間，自然真實", "moment of using the product, natural and real"],
+  ["人物情境場景，生活氛圍", "lifestyle scene with the person in context"],
+  ["人物工作場景，專業形象", "workplace scene, professional image"],
+  ["人物與品牌元素同框，品牌記憶點", "person with brand elements, brand memory point"],
+  ["人物手部與產品特寫", "hands and product close-up"],
+  ["人物轉身動態，電影感", "turning motion, cinematic feel"],
+  ["人物夜景氛圍，高級神秘感", "night mood portrait, premium mystery"],
+  ["人物晨光氛圍，清新希望感", "morning light portrait, fresh and hopeful"],
+  ["人物與夥伴互動，關係與溫度", "interacting with a partner, warmth and connection"],
+  ["人物教學／分享姿態，權威感", "teaching and sharing pose, authority"],
+  ["人物慶祝瞬間，成就感", "celebration moment, sense of achievement"],
+  ["人物戶外場景，自然與人物對話", "outdoor scene, nature in dialogue with the person"],
+  ["人物極簡留白，雜誌封面級", "minimal negative space, magazine-cover grade"],
+  ["人物結尾定格，品牌金句記憶點", "final freeze frame, brand slogan memory point"]
+];
 function gridPrompts(a, L) {
   const n = parseInt(a.grid_size || "16", 10) || 16;
   const side = Math.round(Math.sqrt(n));
-  const product = a.grid_product || a.brand_text || a.subject || "產品";
+  const subjectType = a.grid_subject || "product";
+  const product = a.grid_product || a.brand_text || a.subject || (subjectType === "portrait" ? "同一位人物" : "產品");
   const custom = (a.grid_cells || "").split("\n").map(s => s.trim()).filter(Boolean);
   const cells = [];
   for (let i = 0; i < n; i++) {
-    const d = GRID_CELLS[i % GRID_CELLS.length];
+    const pool = subjectType === "portrait" ? GRID_CELLS_PORTRAIT : GRID_CELLS;
+    const d = pool[i % pool.length];
     cells.push({ zh: custom[i] || d[0], en: custom[i] ? custom[i] : d[1] });
   }
-  const anchorZh = "產品一致性錨點（每一格鎖定）：同一個「" + product + "」，外觀、形狀、顏色、材質、標誌、標籤文字、比例每一格 100% 相同，不變形、不換款、不多出或缺少部件；同一光線方向、同一色調、同一高級質感。";
-  const anchorEn = "Product consistency anchor (locked in every cell): the exact same \"" + product + "\", identical appearance, shape, colour, material, logo, label text and proportions in every cell, no warping, no variant change, no missing or extra parts; same light direction, same colour grade, same premium quality.";
-  const masterZh = ["【" + n + "宮格產品分鏡・主提示詞】",
+  const anchorZh = subjectType === "portrait"
+    ? "人像一致性錨點（每一格鎖定）：同一位人物「" + product + "」，同一張臉、同一髮型、同一服裝、同一身材比例、同一膚色與年齡感，每一格 100% 一致，不換人、不換臉、不換裝；同一光線方向、同一色調、同一電影質感。這張宮格圖就是一部影片的分鏡表，每一格是一鏡，照編號順序逐格生成影片即可連成完整影片。"
+    : subjectType === "both"
+    ? "產品＋人像一致性錨點（每一格鎖定）：同一個產品與同一位人物「" + product + "」，產品外觀、標誌、標籤文字與人物臉孔、髮型、服裝每一格 100% 一致，不變形、不換款、不換人、不換裝；同一光線方向、同一色調。這張宮格圖就是一部影片的分鏡表，每一格是一鏡，照編號順序逐格生成影片即可連成完整影片。"
+    : "產品一致性錨點（每一格鎖定）：同一個「" + product + "」，外觀、形狀、顏色、材質、標誌、標籤文字、比例每一格 100% 相同，不變形、不換款、不多出或缺少部件；同一光線方向、同一色調、同一高級質感。這張宮格圖就是一部影片的分鏡表，每一格是一鏡，照編號順序逐格生成影片即可連成完整影片。";
+  const anchorEn = subjectType === "portrait"
+    ? "Portrait consistency anchor (locked in every cell): the exact same person \"" + product + "\", same face, hairstyle, outfit, proportions, skin tone and age in every cell, 100% consistent, never a different person or outfit; same light direction, same colour grade, same cinematic quality. This grid is the storyboard of one film: each cell is one shot, generate video cell by cell in numbered order to assemble the full film."
+    : "Product consistency anchor (locked in every cell): the exact same \"" + product + "\", identical appearance, shape, colour, material, logo, label text and proportions in every cell, no warping, no variant change, no missing or extra parts; same light direction, same colour grade, same premium quality. This grid is the storyboard of one film: each cell is one shot, generate video cell by cell in numbered order to assemble the full film.";
+  const masterZh = ["【" + n + "宮格" + (subjectType === "portrait" ? "人像" : subjectType === "both" ? "產品＋人像" : "產品") + "分鏡・主提示詞（一部影片的分鏡表）】",
     "版面：" + side + "×" + side + " 共 " + n + " 格宮格分鏡圖，格線整齊、每格大小一致，閱讀順序由左到右、由上到下，每格左上角小號編號 1–" + n + "。",
     anchorZh,
     "風格與光影：" + (a.style || "電影寫實") + "、" + (a.realism || "極致寫實") + (a.lighting ? "、" + a.lighting : "") + "，逼真寫實、無 AI 感、專業產品攝影品質。",
@@ -1128,7 +1164,7 @@ function gridPrompts(a, L) {
     "Style and lighting: " + L.visual + ". Lighting: " + L.lighting + ". Grade: " + L.grade + ".",
     "Cell contents: " + cells.map((c, i) => "Cell " + (i + 1) + ": " + c.en).join("; ") + ".",
     "Full enhancement: every cell well composed with the product dominant, coherent story flow across cells, exact text, Traditional Chinese correct; no garbled text, no watermark, no product warping, no crooked grid, exactly " + n + " cells."].join("\n");
-  return { n, side, product, cells, anchorZh, anchorEn, masterZh, masterEn };
+  return { n, side, product, subjectType, cells, anchorZh, anchorEn, masterZh, masterEn };
 }
 
 function buildGenerator() {
@@ -1292,7 +1328,12 @@ function buildGenerator() {
     { value: "16", label: "十六宮格（4×4）" },
     { value: "25", label: "二十五宮格（5×5）" }
   ], { none: false, value: "16", hint: "必選" });
-  makeText(sec, "f-grid-product", "產品名稱／描述", { hint: "每一格同一個產品、一致性鎖定", placeholder: "例：夏蒂紗精淬外泌體奇蹟駐顏凝乳 25ml" });
+  makeSelect(sec, "f-grid-subject", "分鏡主體（點選）", [
+    { value: "product", label: "產品一致性" },
+    { value: "portrait", label: "人像一致性" },
+    { value: "both", label: "產品＋人像一致性" }
+  ], { none: false, value: "product", hint: "必選；用宮格演示一部影片的分鏡" });
+  makeText(sec, "f-grid-product", "產品／人物名稱描述", { hint: "每一格同一個產品、一致性鎖定", placeholder: "例：夏蒂紗精淬外泌體奇蹟駐顏凝乳 25ml" });
   makeText(sec, "f-grid-cells", "每一格內容（每行一格，可留空）", {
     textarea: true,
     hint: "留空自動帶入產品分鏡範本；自己寫就每行一格、照順序",
@@ -1384,6 +1425,7 @@ function collectInputs() {
     negative_preset: chipVal("f-negative-preset"),
     negative: txtVal("f-negative"),
     grid_size: selVal("f-grid-size") || "16",
+    grid_subject: selVal("f-grid-subject") || "product",
     grid_product: txtVal("f-grid-product"),
     grid_cells: txtVal("f-grid-cells"),
     ...Object.fromEntries(EXTRA_FIELDS.map(f => [f.key, selVal("f-x-" + f.key)]))
