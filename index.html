@@ -1074,6 +1074,63 @@ function storyboardShotEnhance(a, L, i, total, beat, beatSec) {
   return { zh, en };
 }
 
+
+/* ===== 宮格分鏡：九宮格／十六宮格／二十五宮格，產品一致性 ===== */
+const GRID_CELLS = [
+  ["產品英雄主視覺，正面置中，品牌氣勢全開", "hero shot, product front and centre, full brand presence"],
+  ["產品四十五度角，立體層次與光澤", "45-degree angle showing dimension and gloss"],
+  ["產品側面輪廓，線條與比例", "side profile showing silhouette and proportions"],
+  ["產品背面與標示細節", "back view with label details"],
+  ["產品頂部俯視，構圖幾何美感", "top-down view, geometric composition"],
+  ["產品材質特寫，紋理與工藝", "material close-up, texture and craftsmanship"],
+  ["產品標誌與文字特寫，原字清晰", "logo and text close-up, exact lettering sharp"],
+  ["手持產品，比例與使用感", "hand holding the product, scale and in-use feel"],
+  ["產品使用瞬間，動態與效果", "moment of use, motion and effect"],
+  ["產品與人物同框，人物襯托產品", "product with person, person supporting the product"],
+  ["產品情境場景，生活氛圍", "lifestyle scene with the product in context"],
+  ["產品桌面陳列，搭配道具層次", "tabletop styling with layered props"],
+  ["產品水光／光影氛圍特寫", "water and light atmosphere close-up"],
+  ["產品開箱／揭曉瞬間", "unboxing and reveal moment"],
+  ["產品系列全家福，整齊陳列", "full product family lineup, neatly arranged"],
+  ["產品與品牌元素同框，品牌記憶點", "product with brand elements, memorable brand moment"],
+  ["產品微距細節，極致工藝", "macro detail, ultimate craftsmanship"],
+  ["產品動態飛濺／光流環繞", "dynamic splash and light-flow around the product"],
+  ["產品夜景氛圍，高級神秘感", "night mood, premium mysterious atmosphere"],
+  ["產品晨光氛圍，清新希望感", "morning light mood, fresh and hopeful"],
+  ["產品使用前後對比情境", "before-and-after usage contrast scene"],
+  ["產品禮盒包裝，送禮儀式感", "gift box packaging, ceremonial gifting feel"],
+  ["產品戶外場景，自然與產品對話", "outdoor scene, nature in dialogue with the product"],
+  ["產品極簡留白，雜誌封面級", "minimal negative space, magazine-cover grade"],
+  ["產品結尾定格，品牌金句記憶點", "final freeze frame, brand slogan memory point"]
+];
+function gridPrompts(a, L) {
+  const n = parseInt(a.grid_size || "16", 10) || 16;
+  const side = Math.round(Math.sqrt(n));
+  const product = a.grid_product || a.brand_text || a.subject || "產品";
+  const custom = (a.grid_cells || "").split("\n").map(s => s.trim()).filter(Boolean);
+  const cells = [];
+  for (let i = 0; i < n; i++) {
+    const d = GRID_CELLS[i % GRID_CELLS.length];
+    cells.push({ zh: custom[i] || d[0], en: custom[i] ? custom[i] : d[1] });
+  }
+  const anchorZh = "產品一致性錨點（每一格鎖定）：同一個「" + product + "」，外觀、形狀、顏色、材質、標誌、標籤文字、比例每一格 100% 相同，不變形、不換款、不多出或缺少部件；同一光線方向、同一色調、同一高級質感。";
+  const anchorEn = "Product consistency anchor (locked in every cell): the exact same \"" + product + "\", identical appearance, shape, colour, material, logo, label text and proportions in every cell, no warping, no variant change, no missing or extra parts; same light direction, same colour grade, same premium quality.";
+  const masterZh = ["【" + n + "宮格產品分鏡・主提示詞】",
+    "版面：" + side + "×" + side + " 共 " + n + " 格宮格分鏡圖，格線整齊、每格大小一致，閱讀順序由左到右、由上到下，每格左上角小號編號 1–" + n + "。",
+    anchorZh,
+    "風格與光影：" + (a.style || "電影寫實") + "、" + (a.realism || "極致寫實") + (a.lighting ? "、" + a.lighting : "") + "，逼真寫實、無 AI 感、專業產品攝影品質。",
+    "每一格內容：",
+    cells.map((c, i) => "第" + (i + 1) + "格：" + c.zh).join("\n"),
+    "全面補強：每格構圖完整、主體突出、背景不搶戲；格與格之間故事連貫、節奏遞進；文字原字呈現、繁體中文正確；不要亂碼、不要浮水印、不要產品變形、不要格線歪斜、不要格子數量錯誤（必須正好 " + n + " 格）。"].join("\n");
+  const masterEn = ["[" + n + "-grid product storyboard - master prompt]",
+    "Layout: " + side + "x" + side + " grid, exactly " + n + " equal cells, clean grid lines, reading order left to right, top to bottom, small cell numbers 1-" + n + " in each top-left corner.",
+    anchorEn,
+    "Style and lighting: " + L.visual + ". Lighting: " + L.lighting + ". Grade: " + L.grade + ".",
+    "Cell contents: " + cells.map((c, i) => "Cell " + (i + 1) + ": " + c.en).join("; ") + ".",
+    "Full enhancement: every cell well composed with the product dominant, coherent story flow across cells, exact text, Traditional Chinese correct; no garbled text, no watermark, no product warping, no crooked grid, exactly " + n + " cells."].join("\n");
+  return { n, side, product, cells, anchorZh, anchorEn, masterZh, masterEn };
+}
+
 function buildGenerator() {
   if (generatorBuilt) return;
   generatorBuilt = true;
@@ -1081,10 +1138,10 @@ function buildGenerator() {
 
   /* ---- 三大功能分開點選：文生圖／文生影／分鏡腳本 ---- */
   const typeCard = el("section", "card");
-  typeCard.appendChild(fieldLabel("功能選擇", "三種功能分開，選項不混在一起"));
+  typeCard.appendChild(fieldLabel("功能選擇", "四種功能分開，選項不混在一起"));
   const typeRow = el("div", "tabs");
   const typeBtns = {};
-  [["t2i", "文生圖"], ["t2v", "文生影"], ["storyboard", "分鏡腳本"]].forEach(([t, label]) => {
+  [["t2i", "文生圖"], ["t2v", "文生影"], ["storyboard", "分鏡腳本"], ["grid", "宮格分鏡"]].forEach(([t, label]) => {
     const b = el("button", t === "t2v" ? "active" : null, label);
     b.type = "button"; b.id = "type-" + t;
     b.addEventListener("click", () => setGenType(t));
@@ -1106,7 +1163,7 @@ function buildGenerator() {
     { none: false, value: "8", hint: "必選", tabs: "t2v storyboard" });
   function setGenType(type) {
     genType = type;
-    const isImg = type === "t2i";
+    const isImg = type === "t2i" || type === "grid";
     Object.keys(typeBtns).forEach(t => typeBtns[t].classList.toggle("active", t === type));
     modeSel.innerHTML = "";
     const modes = isImg ? ["t2i"] : DATA.MODES;
@@ -1228,6 +1285,20 @@ function buildGenerator() {
     placeholder: "推開店門走進來\n對鏡頭微笑點頭\n拿起產品展示\n轉身走向窗邊"
   });
 
+  /* ---- 宮格分鏡（只在宮格分鏡功能出現） ---- */
+  sec = makeSection(root, "宮格分鏡（九／十六／二十五宮格）", true, "grid");
+  makeSelect(sec, "f-grid-size", "宮格數量（點選）", [
+    { value: "9", label: "九宮格（3×3）" },
+    { value: "16", label: "十六宮格（4×4）" },
+    { value: "25", label: "二十五宮格（5×5）" }
+  ], { none: false, value: "16", hint: "必選" });
+  makeText(sec, "f-grid-product", "產品名稱／描述", { hint: "每一格同一個產品、一致性鎖定", placeholder: "例：夏蒂紗精淬外泌體奇蹟駐顏凝乳 25ml" });
+  makeText(sec, "f-grid-cells", "每一格內容（每行一格，可留空）", {
+    textarea: true,
+    hint: "留空自動帶入產品分鏡範本；自己寫就每行一格、照順序",
+    placeholder: "產品英雄主視覺\n手持產品特寫\n使用瞬間\n結尾品牌定格"
+  });
+
   /* ---- 產出區 ---- */
   const outCard = el("section", "card hidden");
   outCard.id = "output-card";
@@ -1312,13 +1383,16 @@ function collectInputs() {
     keep: txtVal("f-keep"),
     negative_preset: chipVal("f-negative-preset"),
     negative: txtVal("f-negative"),
+    grid_size: selVal("f-grid-size") || "16",
+    grid_product: txtVal("f-grid-product"),
+    grid_cells: txtVal("f-grid-cells"),
     ...Object.fromEntries(EXTRA_FIELDS.map(f => [f.key, selVal("f-x-" + f.key)]))
   };
   /* 隱藏中的其他功能選項不帶入產出，避免文生圖混入文生影／分鏡選項 */
   EXTRA_FIELDS.forEach(f => {
     if (f.tabs !== "all" && !f.tabs.split(" ").includes(genType)) inputs[f.key] = "";
   });
-  if (genType === "t2i") { inputs.move = ""; inputs.dialogue = ""; inputs.audio = ""; inputs.story_purpose = ""; }
+  if (genType === "t2i" || genType === "grid") { inputs.move = ""; inputs.dialogue = ""; inputs.audio = ""; inputs.story_purpose = ""; }
   return inputs;
 }
 
@@ -1338,8 +1412,33 @@ function generate() {
   outCard.classList.remove("hidden");
   shotsBox.innerHTML = "";
 
-  const storyboardOn = genType === "storyboard";
-  if (storyboardOn) {
+  if (genType === "grid") {
+    single.classList.remove("hidden");
+    const L = buildLayers(a);
+    const G = gridPrompts(a, L);
+    const optG = autoOptimize(a, L, "t2i");
+    $("out-text").value = G.masterEn + "\n" + optG.en;
+    $("out-text-zh").value = G.masterZh + "\n" + optG.zh;
+    meta.textContent = "宮格分鏡：" + G.n + " 宮格（" + G.side + "×" + G.side + "）｜產品：" + G.product + "｜模型：" + modelLabel(a.model) + "｜產品一致性鎖定｜已全面優化";
+    G.cells.forEach((c, i) => {
+      const card = el("div", "shotcard");
+      card.appendChild(el("h3", null, "第 " + (i + 1) + " 格／共 " + G.n + " 格：" + c.zh));
+      card.appendChild(fieldLabel("中文提示詞"));
+      const taZh = el("textarea", "out"); taZh.readOnly = true;
+      taZh.value = "【" + G.n + "宮格第" + (i + 1) + "格】" + c.zh + "。" + G.anchorZh + "風格：" + (a.style || "電影寫實") + "，逼真寫實、無 AI 感、專業產品攝影，構圖完整、主體突出。";
+      card.appendChild(taZh);
+      const btnZh = el("button", "btn small", "複製這一格中文"); btnZh.type = "button"; btnZh.style.marginTop = "10px";
+      btnZh.addEventListener("click", () => copyText(taZh.value)); card.appendChild(btnZh);
+      card.appendChild(fieldLabel("英文提示詞"));
+      const ta = el("textarea", "out"); ta.readOnly = true;
+      ta.value = "[Grid cell " + (i + 1) + "/" + G.n + "] " + c.en + ". " + G.anchorEn + " Style: " + L.visual + ". Lighting: " + L.lighting + ".";
+      card.appendChild(ta);
+      const btn = el("button", "btn small ghost", "複製這一格英文"); btn.type = "button"; btn.style.marginTop = "10px";
+      btn.addEventListener("click", () => copyText(ta.value)); card.appendChild(btn);
+      shotsBox.appendChild(card);
+    });
+    expPre.textContent = explain(L);
+  } else if (genType === "storyboard") {
     const beats = txtVal("f-beats").split("\n").map(s => s.trim()).filter(Boolean);
     if (beats.length < 4 || beats.length > 24) {
       meta.textContent = "分鏡腳本需要 4–24 鏡，目前 " + beats.length + " 鏡，請調整每鏡動作行數。";
