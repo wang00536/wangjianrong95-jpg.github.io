@@ -1167,6 +1167,31 @@ function gridPrompts(a, L) {
   return { n, side, product, subjectType, cells, anchorZh, anchorEn, masterZh, masterEn };
 }
 
+
+/* ===== 分鏡腳本：給主題，隨機發想故事性分鏡 ===== */
+const STORY_ARCS = [
+  { name: "逆襲蛻變", beats: ["{T}主角在低谷中醒來，鏡頭強鉤子開場", "主角看著鏡中的自己，下定決心改變", "主角遇見關鍵的{T}，眼睛一亮", "主角第一次使用{T}，小心翼翼又期待", "變化開始發生，主角驚喜地摸著自己的臉", "身邊的人注意到主角的不同，投來目光", "主角自信走進人群，氣場全開", "主角站上舞台／鏡頭前，成為焦點", "主角回望來時路，微笑收尾並循環回開頭"] },
+  { name: "尋寶冒險", beats: ["一張神秘線索指向{T}，冒險開始", "主角穿越城市／森林尋找{T}", "主角在關鍵地點發現{T}，光芒四射", "主角捧起{T}，如獲至寶", "主角使用{T}，神奇效果展開", "夥伴們圍上來驚嘆", "主角帶著{T}凱旋而歸", "寶物與主角定格，品牌記憶點收尾"] },
+  { name: "一日奇蹟", beats: ["清晨主角疲憊醒來，狀態不佳", "主角拿起{T}，開始一天的儀式", "使用{T}的瞬間，光影變得柔亮", "主角出門，步伐輕盈自信", "工作中主角表現出色，眾人稱讚", "傍晚主角與朋友相聚，笑容燦爛", "夜晚主角看著鏡子，滿意微笑", "明日清晨循環，奇蹟成為日常"] },
+  { name: "命運相遇", beats: ["人海中主角與{T}擦身而過，慢動作", "主角回頭，目光被{T}吸引", "主角走近{T}，伸手觸碰", "使用{T}後，主角整個人亮了起來", "重要的人看見主角，心動瞬間", "兩人相視而笑，氛圍拉滿", "主角與{T}同框定格，命運感收尾"] },
+  { name: "匠人匠心", beats: ["匠人雙手特寫，專注製作{T}", "原料與工藝細節，質感拉滿", "{T}在光線下緩緩旋轉，成品誕生", "主角接過{T}，珍惜地捧著", "主角使用{T}，感受工藝的溫度", "主角與匠人相視點頭，傳承感", "品牌與{T}定格，匠心收尾"] },
+  { name: "未來覺醒", beats: ["未來城市中主角收到{T}的訊號", "全息介面展開，{T}登場", "主角啟動{T}，科技光流環繞", "主角狀態全面升級，數據與光效飛舞", "主角走進未來場景，成為焦點", "城市燈光為主角點亮", "主角與{T}望向未來，覺醒收尾並循環"] }
+];
+function storyBeats(theme, count) {
+  const t = theme || "產品";
+  const arc = STORY_ARCS[Math.floor(Math.random() * STORY_ARCS.length)];
+  let beats = arc.beats.map(b => b.split("{T}").join(t));
+  const fillers = ["主角與" + t + "互動特寫，情緒遞進", "場景轉換，" + t + "在新環境中依然亮眼", "旁人反應鏡頭，襯托" + t + "的效果", "細節特寫，" + t + "質感與光影拉滿", "主角表情變化，故事張力上升", "節奏加快的蒙太奇，" + t + "多角度展示"];
+  while (beats.length < count) {
+    const f = fillers[Math.floor(Math.random() * fillers.length)];
+    beats.splice(beats.length - 1, 0, f);
+  }
+  if (beats.length > count) {
+    beats = beats.slice(0, count - 1).concat([beats[beats.length - 1]]);
+  }
+  return { arc: arc.name, beats };
+}
+
 function buildGenerator() {
   if (generatorBuilt) return;
   generatorBuilt = true;
@@ -1315,9 +1340,15 @@ function buildGenerator() {
 
   /* ---- 分鏡腳本（只在分鏡腳本功能出現） ---- */
   sec = makeSection(root, "分鏡腳本", true, "storyboard");
-  makeText(sec, "f-beats", "每鏡動作（每行一鏡）", {
+  makeText(sec, "f-theme", "故事主題（給主題，自動發想故事）", {
+    hint: "填主題、每鏡動作留空，按產生就隨機發想一個故事性分鏡腳本；每次按都有不同故事感覺",
+    placeholder: "例：夏蒂紗凝乳讓疲憊的美容師重拾自信"
+  });
+  makeSelect(sec, "f-shot-count", "自動發想鏡數", [6, 8, 9, 12, 16].map(n => ({ value: String(n), label: n + " 鏡" })),
+    { none: false, value: "8", hint: "主題自動發想時使用" });
+  makeText(sec, "f-beats", "每鏡動作（每行一鏡，可留空自動發想）", {
     textarea: true,
-    hint: "4–24 行，每行寫該鏡的一個動作；人物／場景／風格錨點全片一致",
+    hint: "4–24 行，每行寫該鏡的一個動作；留空則依上方主題隨機發想故事；人物／場景／風格錨點全片一致",
     placeholder: "推開店門走進來\n對鏡頭微笑點頭\n拿起產品展示\n轉身走向窗邊"
   });
 
@@ -1481,7 +1512,15 @@ function generate() {
     });
     expPre.textContent = explain(L);
   } else if (genType === "storyboard") {
-    const beats = txtVal("f-beats").split("\n").map(s => s.trim()).filter(Boolean);
+    let beats = txtVal("f-beats").split("\n").map(s => s.trim()).filter(Boolean);
+    let storyNote = "";
+    if (!beats.length) {
+      const theme = txtVal("f-theme") || a.grid_product || a.brand_text || a.subject || "";
+      const count = parseInt(selVal("f-shot-count") || "8", 10) || 8;
+      const story = storyBeats(theme, count);
+      beats = story.beats;
+      storyNote = "｜主題自動發想：" + (theme || "產品") + "｜故事線：" + story.arc + "（再按一次產生，換一個故事感覺）";
+    }
     if (beats.length < 4 || beats.length > 24) {
       meta.textContent = "分鏡腳本需要 4–24 鏡，目前 " + beats.length + " 鏡，請調整每鏡動作行數。";
       single.classList.add("hidden");
@@ -1493,6 +1532,7 @@ function generate() {
     const beatSec = parseInt(a.beat_seconds || "8", 10) || 8;
     meta.textContent = "分鏡腳本：共 " + beats.length + " 鏡｜模型：" + modelLabel(a.model) +
       "｜模式：" + (MODE_LABELS[a.mode] || a.mode) + "｜每鏡 " + beatSec + " 秒，共 " + beats.length * beatSec + " 秒";
+    if (storyNote) meta.textContent += storyNote;
     const ov = storyboardOverview(a, beats, beatSec);
     const ovCard = el("div", "shotcard");
     ovCard.appendChild(el("h3", null, "分鏡全片總覽（全面補強）"));
