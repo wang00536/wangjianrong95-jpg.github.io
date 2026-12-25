@@ -1203,6 +1203,7 @@ function storyBeats(theme, count, type) {
   const endings = ["{H}與{T}定格，品牌金句收尾並循環回開頭", "{H}微笑望向鏡頭，{M}餘韻收尾", "明日清晨循環，美好成為日常", "{T}與品牌元素同框，記憶點定格"];
   const adBeats = ["痛點場景：{H}困擾表情，觀眾秒懂", "{T}登場，解決方案亮相，強對比", "使用{T}，效果立刻看見", "旁人驚嘆，社會證明", "品牌金句大字定格，行動呼籲"];
   const filmBeats = ["電影級長鏡頭，{H}在{S}緩緩前行", "光影特寫，{T}與{H}的情感連結", "沉默的抉擇時刻，張力拉滿", "情感爆發，{V}，電影級構圖", "餘韻長鏡頭，{H}望向遠方"];
+  const creative = pick(["時間循環：同一天重複，直到{T}打破循環", "產品視角：用{T}的眼睛看世界", "夢境與現實交錯，醒來發現{T}在手中", "平行時空對比：有{T}與沒有{T}的人生", "微縮世界：{H}走進{T}的微觀宇宙", "倒敘懸念：從結局倒回起點", "一封信串起{H}與{T}的故事", "四季流轉中{T}陪伴{H}成長", "鏡中世界：鏡裡的{H}先一步蛻變", "無對白純視覺敘事，情緒全靠畫面", "一日三幕：清晨、正午、夜晚的{H}", "尋寶地圖：每一步都接近{T}的秘密", "變裝蒙太奇：{H}造型隨{T}不斷升級", "未來信件：十年後的{H}寫給現在的自己", "城市巡禮：{T}陪{H}走遍城市地標"]);
   const fill = s => s.split("{T}").join(t).split("{H}").join(hero).split("{S}").join(setting).split("{M}").join(mood).split("{V}").join(motif);
   let phases;
   if (type === "ad") phases = [pick(hooks), pick(adBeats), pick(desires), pick(uses), pick(turns), pick(adBeats), pick(climaxes), pick(endings)];
@@ -1210,6 +1211,7 @@ function storyBeats(theme, count, type) {
   else phases = [pick(hooks), pick(setups), pick(desires), pick(obstacles), pick(uses), pick(turns), pick(climaxes), pick(endings)];
   const extras = [pick(uses), pick(turns), pick(setups), pick(filmBeats), pick(adBeats), pick(desires), pick(obstacles), pick(climaxes)];
   let beats = phases.map(fill);
+  beats.splice(1, 0, "創意手法：" + fill(creative));
   let ei = 0;
   while (beats.length < count) { beats.splice(beats.length - 1, 0, fill(extras[ei++ % extras.length])); }
   if (beats.length > count) beats = beats.slice(0, count - 1).concat([beats[beats.length - 1]]);
